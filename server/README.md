@@ -166,6 +166,8 @@ Pi 대신 인터페이스 v0.4 2장 형식으로 MQTT 메시지를 보내는 도
 
 ## 클라우드 배포 (결정: Azure for Students, 2026-11-12)
 
+> **배포 방법은 [`deploy/README.md`](deploy/README.md)** (VM B1s + Azure PostgreSQL, Caddy HTTPS, Mosquitto 8883 TLS). 운영용 설정·스크립트는 `deploy/`에 있다.
+
 | 명세서 7장 | Azure 리소스 (학생 무료 범위) |
 |---|---|
 | VM 1대 (Mosquitto + API 컨테이너) | Virtual Machine **B1s** (Ubuntu, 월 750시간 무료) |

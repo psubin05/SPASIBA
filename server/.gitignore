@@ -5,3 +5,8 @@ __pycache__/
 crops/
 .venv/
 .superpowers/
+# 배포 비밀값·인증서 (deploy/README.md)
+deploy/.env.prod
+deploy/certs/
+deploy/mosquitto/passwd
+deploy/mqtt_passwords.txt

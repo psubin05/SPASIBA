@@ -1,0 +1,25 @@
+# 인터페이스 v0.4: 카메라 계정은 자기 토픽의 event·status·crop 발행, crop_request 구독만.
+# 카메라 목록은 map/b2_layout_1118.json의 cameras와 같아야 한다 (tests/test_deploy.py가 확인).
+user CAM-B2-01
+topic write spasiba/CAM-B2-01/event
+topic write spasiba/CAM-B2-01/status
+topic write spasiba/CAM-B2-01/crop
+topic read spasiba/CAM-B2-01/crop_request
+
+user CAM-B2-02
+topic write spasiba/CAM-B2-02/event
+topic write spasiba/CAM-B2-02/status
+topic write spasiba/CAM-B2-02/crop
+topic read spasiba/CAM-B2-02/crop_request
+
+user CAM-B2-03
+topic write spasiba/CAM-B2-03/event
+topic write spasiba/CAM-B2-03/status
+topic write spasiba/CAM-B2-03/crop
+topic read spasiba/CAM-B2-03/crop_request
+
+user cloud-server
+topic read spasiba/+/event
+topic read spasiba/+/status
+topic read spasiba/+/crop
+topic write spasiba/+/crop_request

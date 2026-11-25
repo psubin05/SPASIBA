@@ -1,0 +1,9 @@
+# https://{$DOMAIN} → API 서버. 인증서는 Let's Encrypt에서 자동으로 받고 갱신한다.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy api:8000
+}

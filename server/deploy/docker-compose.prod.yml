@@ -1,0 +1,47 @@
+# 운영(Azure VM)용: HTTPS(Caddy) + API + MQTT 브로커. DB는 Azure Database for PostgreSQL(관리형).
+# 실행은 deploy.sh를 쓴다 (인증서를 받은 뒤 브로커를 띄우는 순서가 필요함). 안내: deploy/README.md
+name: spasiba
+services:
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    ports:
+      - "80:80"      # Let's Encrypt 인증서 발급·HTTP→HTTPS 이동
+      - "443:443"    # 웹·API (https://DOMAIN)
+    environment:
+      DOMAIN: ${DOMAIN:?deploy/.env에 DOMAIN 필요}
+      ACME_EMAIL: ${ACME_EMAIL:?deploy/.env에 ACME_EMAIL 필요}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    env_file: .env.prod
+    volumes:
+      - crops:/srv/crops   # 관리자 확인용 crop 사진 (출차·확인 후 삭제)
+    # 포트를 밖에 열지 않는다. Caddy만 api:8000으로 들어온다.
+
+  broker:
+    image: eclipse-mosquitto:2.0.20
+    restart: unless-stopped
+    ports:
+      - "8883:8883"  # Pi용 MQTT TLS. 1883(내부, API 전용)은 밖에 열지 않는다
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+      - ./certs:/mosquitto/certs:ro
+      - mosquitto-data:/mosquitto/data
+
+volumes:
+  caddy-data:
+  caddy-config:
+  crops:
+  mosquitto-data:
