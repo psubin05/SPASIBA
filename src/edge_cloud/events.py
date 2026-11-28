@@ -4,9 +4,11 @@ from datetime import datetime
 import re
 import unicodedata
 import uuid
-from postprocessing import FULLWIDTH_DIGITS, REGIONS, USE_CHARS
+from postprocessing import FULLWIDTH_DIGITS, PLATE_PATTERN
 
-PATTERN = re.compile(rf"(?:{'|'.join(REGIONS)})?[0-9]{{2,3}}[{USE_CHARS}][0-9]{{4}}")
+# Use the same plate grammar as OCR: regional two-line plates have 1-2 digits
+# after the region name; non-regional plates have 2-3.
+PATTERN = PLATE_PATTERN
 
 
 def now():

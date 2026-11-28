@@ -21,16 +21,18 @@ class ParkingMappingTests(unittest.TestCase):
 
     def test_map_assignments(self):
         self.assertEqual(len(self.map.slot_ids()), 18)
-        self.assertEqual([len(self.map.slots_for(c)) for c in self.map.camera_ids()], [6,6,6])
+        self.assertEqual([len(self.map.slots_for(c)) for c in self.map.camera_ids()], [9, 6])
+        self.assertEqual([slot for slot in self.map.slot_ids() if self.map.camera_for(slot) is None],
+                         ['B2-B-05', 'B2-B-06', 'B2-B-07'])
         self.assertNotIn('B2-B-04', self.map.slot_ids())
         with self.assertRaisesRegex(ValueError, 'unknown camera'):
             self.map.slots_for('CAM-B2-99')
         with self.assertRaisesRegex(ValueError, 'unknown slot'):
             self.map.camera_for('B2-B-04')
         with self.assertRaisesRegex(ValueError, 'assigned to CAM-B2-02'):
-            self.map.validate_assignment('CAM-B2-01','B2-B-03')
+            self.map.validate_assignment('CAM-B2-01','B2-C-03')
         with self.assertRaises(ValueError):
-            Config(camera_id='CAM-B2-01',map_path=str(self.map.path),single_slot='B2-B-03')
+            Config(camera_id='CAM-B2-01',map_path=str(self.map.path),single_slot='B2-C-03')
 
     def test_changed_map_rejects_existing_config(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -61,6 +63,16 @@ class ParkingMappingTests(unittest.TestCase):
             p=Path(tmp)/'config.json'
             p.write_text(json.dumps({'camera_id':c.camera_id,'map_path':str(self.map.path),'roi_resolution':c.roi_resolution,'rois':rois}))
             self.assertEqual(Config.load(p).rois,rois)
+
+    def test_wide_vehicle_rois_use_plate_core_only_to_resolve_overlap(self):
+        wide={'a':[[0,0],[100,0],[100,100],[0,100]],
+              'b':[[50,0],[150,0],[150,100],[50,100]]}
+        core={'a':[[0,0],[70,0],[70,100],[0,100]],
+              'b':[[80,0],[150,0],[150,100],[80,100]]}
+        resolver=SlotResolver(SimpleNamespace(single_slot=None,rois=wide,core_rois=core))
+        self.assertEqual(resolver.candidates([59,40,61,60]),['a'])
+        self.assertEqual(resolver.candidates([89,40,91,60]),['b'])
+        self.assertIsNone(resolver.resolve([74,40,76,60]))
 
     def test_multiple_tracks_move_and_ambiguous(self):
         rois={slot:[[i*50,0],[i*50+45,0],[i*50+45,50],[i*50,50]] for i,slot in enumerate(('B2-A-01','B2-A-03','B2-A-05'))}

@@ -26,10 +26,15 @@ class RecognitionState:
 
     def process(self, frame):
         # 확정되고 움직이지 않은 번호판, 계속 실패하는 비번호판 후보는 OCR을 건너뛴다.
-        reuse = lambda bbox: self.tracker.cached_reading(bbox, min_votes=self.min_votes + 1)
+        reuse = lambda bbox, crop: self.tracker.cached_reading(bbox, crop, min_votes=self.min_votes + 1)
         current = self.reader(frame, reuse)
         pairs = self.tracker.update(current, self.cycle)
         self.cycle += 1
+        arrived, departed = self.tracker.presence(pairs, self.min_votes)
+        for text in arrived:
+            print(f"[{datetime.now():%H:%M:%S}] 입차: {text}", flush=True)
+        for text in departed:
+            print(f"[{datetime.now():%H:%M:%S}] 출차(안 보임): {text}", flush=True)
         if self.edge:
             try:
                 self.edge.set_frame_size(frame.shape[1], frame.shape[0])

@@ -80,6 +80,7 @@ def main():
     values['roi_resolution']=resolution
     index=0
     vertices=[]
+    message='Click corners around the slot in order, then press Enter.'
     def click(event,x,y,flags,param):
         if event==cv2.EVENT_LBUTTONDOWN:
             vertices.append([x,y])
@@ -104,6 +105,8 @@ def main():
             for n,line in enumerate(lines):
                 cv2.putText(canvas,line,(12,25+26*n),cv2.FONT_HERSHEY_SIMPLEX,.58,(0,0,0),4)
                 cv2.putText(canvas,line,(12,25+26*n),cv2.FONT_HERSHEY_SIMPLEX,.58,(255,255,255),1)
+            cv2.rectangle(canvas,(0,h-38),(w,h),(0,0,0),-1)
+            cv2.putText(canvas,message[:100],(12,h-12),cv2.FONT_HERSHEY_SIMPLEX,.65,(255,255,255),2)
             cv2.imshow('SPASIBA ROI',canvas)
             key=cv2.waitKey(30)&0xff
             if key in (13,10):
@@ -113,9 +116,11 @@ def main():
                         if other!=slots[index] and polygons_overlap(vertices,poly):
                             print(f'WARNING: {slots[index]} overlaps {other}; overlapping detections will not publish')
                     values['rois'][slots[index]]=[p[:] for p in vertices]
+                    message=f'{slots[index]} confirmed. Moving to next slot.'
                     vertices=[]
                     index=min(index+1,len(slots)-1)
                 except ValueError as exc:
+                    message=f'Invalid ROI: {exc}. Press c; click corners clockwise.'
                     print(f'ERROR: {exc}')
             elif key in (8,127) and vertices: vertices.pop()
             elif key==ord('c'): vertices=[]; values['rois'].pop(slots[index],None)
@@ -125,6 +130,7 @@ def main():
                 Config(**{k:v for k,v in values.items() if k in Config.__dataclass_fields__})
                 path.parent.mkdir(parents=True,exist_ok=True)
                 path.write_text(json.dumps(values,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+                message=f'Saved {len(values["rois"])}/{len(slots)} ROIs to {path}'
                 print(f'Saved {path} ({len(values["rois"])}/{len(slots)} ROIs)')
             elif key in (ord('q'),27): break
     finally:

@@ -40,8 +40,9 @@ class EdgeRuntime:
         if size == self.frame_size:
             return
         rois = scaled_rois(self.config.rois, self.config.roi_resolution, size)
+        core_rois = scaled_rois(self.config.core_rois, self.config.roi_resolution, size)
         from types import SimpleNamespace
-        self.resolver = SlotResolver(SimpleNamespace(single_slot=self.config.single_slot, rois=rois))
+        self.resolver = SlotResolver(SimpleNamespace(single_slot=self.config.single_slot, rois=rois, core_rois=core_rois))
         self.frame_size = size
 
     def observe(self, pairs):

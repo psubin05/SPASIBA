@@ -103,21 +103,28 @@ def main():
     edge = optional_runtime(args)
     output_dir = Path(args.output)
     frame_index, results, previous = 0, [], ()
-    measured_fps = 0.0
+    # 예전 FPS는 지수평균이라 10프레임마다 인식으로 몇 초씩 멈추는 게 거의 안 보였다. 1초 창으로 실제 값을 잰다.
+    fps, fps_frames, fps_started, ocr_seconds = 0.0, 0, time.perf_counter(), 0.0
     print("Pi Camera 인식 시작. Ctrl+C 종료" + (", q/ESC 종료, s 저장" if args.display else ""))
     try:
         while True:
-            started = time.perf_counter()
             # Picamera2의 RGB888은 메모리상 B,G,R 순서라 OpenCV(BGR)에 그대로 쓴다.
             # (예전에는 RGB2BGR로 한 번 더 뒤집어 노란 번호판이 청록색으로 보였다.)
             frame = camera.capture_array("main")
             if frame_index % args.process_every == 0:
+                ocr_started = time.perf_counter()
                 try:
-                    current = reader(frame, lambda bbox: tracker.cached_reading(bbox, min_votes=args.min_votes + 1))
+                    current = reader(frame, lambda bbox, crop: tracker.cached_reading(bbox, crop, min_votes=args.min_votes + 1))
                 except Exception:
                     logging.exception("OCR frame failed; retrying on next processing frame")
                     current = []
                 pairs = tracker.update(current, frame_index)
+                ocr_seconds = time.perf_counter() - ocr_started
+                arrived, departed = tracker.presence(pairs, args.min_votes)
+                for text in arrived:
+                    print(f"[{datetime.now():%H:%M:%S}] 입차: {text}", flush=True)
+                for text in departed:
+                    print(f"[{datetime.now():%H:%M:%S}] 출차(안 보임): {text}", flush=True)
                 if edge:
                     try:
                         edge.set_frame_size(frame.shape[1], frame.shape[0])
@@ -139,19 +146,21 @@ def main():
                 results = [item for item in results if is_displayable(item)]
                 summary = tuple(item["display_text"] for item in results)
                 if summary and summary != previous:
-                    print(f"[{datetime.now():%H:%M:%S}] " + ", ".join(
+                    print(f"[{datetime.now():%H:%M:%S}] (OCR {ocr_seconds:.1f}s) " + ", ".join(
                         f"{item['display_text'] or '(미인식)'} "
                         f"(D {item['detection_confidence']:.2f}, OCR {item['ocr_confidence']:.2f}, "
                         f"votes {item['votes']}, crop {item['crop_width']}x{item['crop_height']}, "
                         f"track {item['track_id']}, raw={item['raw_text']!r})" for item in results
-                    ))
+                    ), flush=True)
                 previous = summary
-            elapsed = max(time.perf_counter() - started, 1e-6)
-            instant_fps = 1.0 / elapsed
-            measured_fps = instant_fps if not measured_fps else measured_fps * 0.85 + instant_fps * 0.15
+            fps_frames += 1
+            window = time.perf_counter() - fps_started
+            if window >= 1.0:
+                fps, fps_frames, fps_started = fps_frames / window, 0, time.perf_counter()
             if args.display:
                 shown = draw_results(frame, results, edge, args.show_roi)
-                status = f"Pi Camera FPS~{measured_fps:.1f} plates={len(results)} interval={args.process_every}"
+                status = (f"Pi Camera {fps:.1f} fps | OCR {ocr_seconds:.1f}s every {args.process_every} frames "
+                          f"| plates={len(results)}")
                 cv2.putText(shown, status, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 4, cv2.LINE_AA)
                 cv2.putText(shown, status, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2, cv2.LINE_AA)
                 cv2.imshow("SPASIBA Raspberry Pi Camera ALPR", shown)

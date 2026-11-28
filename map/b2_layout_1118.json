@@ -479,7 +479,7 @@
     {
       "slot_id": "B2-C-01",
       "zone_id": "B2-C",
-      "camera_id": "CAM-B2-03",
+      "camera_id": "CAM-B2-02",
       "name": "C-01 장애인",
       "node_id": "N-C01",
       "roi": null,
@@ -505,7 +505,7 @@
     {
       "slot_id": "B2-C-02",
       "zone_id": "B2-C",
-      "camera_id": "CAM-B2-03",
+      "camera_id": "CAM-B2-02",
       "name": "C-02 장애인",
       "node_id": "N-C02",
       "roi": null,
@@ -531,7 +531,7 @@
     {
       "slot_id": "B2-C-03",
       "zone_id": "B2-C",
-      "camera_id": "CAM-B2-03",
+      "camera_id": "CAM-B2-02",
       "name": "C-03 임산부",
       "node_id": "N-C03",
       "roi": null,
@@ -557,7 +557,7 @@
     {
       "slot_id": "B2-C-04",
       "zone_id": "B2-C",
-      "camera_id": "CAM-B2-03",
+      "camera_id": "CAM-B2-02",
       "name": "C-04 임산부",
       "node_id": "N-C04",
       "roi": null,
@@ -583,7 +583,7 @@
     {
       "slot_id": "B2-C-05",
       "zone_id": "B2-C",
-      "camera_id": "CAM-B2-03",
+      "camera_id": "CAM-B2-02",
       "name": "C-05 경차",
       "node_id": "N-C05",
       "roi": null,
@@ -609,7 +609,7 @@
     {
       "slot_id": "B2-C-06",
       "zone_id": "B2-C",
-      "camera_id": "CAM-B2-03",
+      "camera_id": "CAM-B2-02",
       "name": "C-06 경차",
       "node_id": "N-C06",
       "roi": null,
@@ -791,7 +791,7 @@
     {
       "slot_id": "B2-B-01",
       "zone_id": "B2-B",
-      "camera_id": "CAM-B2-02",
+      "camera_id": "CAM-B2-01",
       "name": "B-01",
       "node_id": "N-B01",
       "roi": null,
@@ -817,7 +817,7 @@
     {
       "slot_id": "B2-B-02",
       "zone_id": "B2-B",
-      "camera_id": "CAM-B2-02",
+      "camera_id": "CAM-B2-01",
       "name": "B-02",
       "node_id": "N-B02",
       "roi": null,
@@ -843,7 +843,7 @@
     {
       "slot_id": "B2-B-03",
       "zone_id": "B2-B",
-      "camera_id": "CAM-B2-02",
+      "camera_id": "CAM-B2-01",
       "name": "B-03",
       "node_id": "N-B03",
       "roi": null,
@@ -869,7 +869,7 @@
     {
       "slot_id": "B2-B-05",
       "zone_id": "B2-B",
-      "camera_id": "CAM-B2-02",
+      "camera_id": null,
       "name": "B-05",
       "node_id": "N-B05",
       "roi": null,
@@ -895,7 +895,7 @@
     {
       "slot_id": "B2-B-06",
       "zone_id": "B2-B",
-      "camera_id": "CAM-B2-02",
+      "camera_id": null,
       "name": "B-06",
       "node_id": "N-B06",
       "roi": null,
@@ -921,7 +921,7 @@
     {
       "slot_id": "B2-B-07",
       "zone_id": "B2-B",
-      "camera_id": "CAM-B2-02",
+      "camera_id": null,
       "name": "B-07",
       "node_id": "N-B07",
       "roi": null,
@@ -980,17 +980,12 @@
     {
       "camera_id": "CAM-B2-01",
       "zone_id": "B2-A",
-      "description": "CAM 01: 왼쪽 벽, A구역"
+      "description": "USB camera: A-01~06, B-01~03"
     },
     {
       "camera_id": "CAM-B2-02",
-      "zone_id": "B2-B",
-      "description": "CAM 02: 오른쪽 벽, B구역"
-    },
-    {
-      "camera_id": "CAM-B2-03",
       "zone_id": "B2-C",
-      "description": "CAM 03 (제안): 가운데 블록 위쪽에서 C구역을 봄"
+      "description": "Pi camera: C-01~06"
     }
   ],
   "demo_layout": {

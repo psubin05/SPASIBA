@@ -32,8 +32,15 @@ def _label_image(text, size):
 
 
 def is_displayable(result) -> bool:
-    """읽은 글자가 없고 OCR 신뢰도도 0인 후보(번호판이 아니라 OCR을 건너뛴 글자 영역)는 숨긴다."""
-    return bool(result.get("display_text", result.get("plate_text"))) or result.get("ocr_confidence", 0.0) > 0.0
+    """번호판으로 볼 수 없는 후보는 화면·로그에서 숨긴다.
+
+    번호판은 숫자가 최소 4개라, 확정/유효한 번호가 없고 읽은 글자에 숫자가 4개 미만이면 번호판이 아니다.
+    (임산부 주차 표시 '¥', 안내판 'B2주차장', OCR을 건너뛴 빈 후보 등). 한글만 놓친 '527 3108'은 남긴다.
+    """
+    if result.get("display_text", result.get("plate_text") if result.get("format_valid") else ""):
+        return True
+    text = f"{result.get('raw_text', '')}{result.get('plate_text', '')}"
+    return sum(ch.isdigit() for ch in text) >= 4
 
 
 def _paste(canvas, patch, x, y):

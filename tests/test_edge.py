@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from edge_cloud.config import Config
-from edge_cloud.events import consensus, normalize_plate
+from edge_cloud.events import consensus, make_event, normalize_plate
 from edge_cloud.runtime import EdgeRuntime, optional_runtime
 from edge_cloud.slots import Occupancy, SlotResolver
 from edge_cloud.crops import CropCache, jpeg_bytes
@@ -27,10 +27,20 @@ class EdgeTests(unittest.TestCase):
         self.assertEqual(normalize_plate('서울 １２-가·３４５６'),'서울12가3456')
         self.assertIsNone(consensus([('garbage12가3456',.9)]*5))
         self.assertIsNotNone(consensus([('서울12가3456',.9)]*5))
+        regional = consensus([('서울1나6981',.9)]*3, minimum=3)
+        self.assertEqual(regional, ('서울1나6981', 3, 3))
+        self.assertEqual(make_event(self.config, 'B2-A-03', regional)['plate_number'], '서울1나6981')
+        self.assertIsNone(consensus([('서울123나6981',.9)]*3, minimum=3))
     def test_votes_frames_last_ten_tie(self):
         self.assertIsNone(consensus([('12가3456',.9)]*9+[('34나5678',.8)]*5))
         self.assertEqual(consensus([('12가3456',.9)]*5+[('34나5678',.8)]*2),('12가3456',5,7))
         self.assertIsNone(consensus([('12가3456',.9)]*4))
+    def test_regional_two_line_plate_reaches_mapped(self):
+        self.config.min_votes=3
+        self.config.publish_on_consensus=False
+        pair=self.pairs('서울1나6981',3)
+        self.assertEqual(self.runtime.observe(pair),[])
+        self.assertEqual(pair[0][0]['mapping_status'],'MAPPED')
     def test_uuid_time_json(self):
         import uuid
         from datetime import datetime

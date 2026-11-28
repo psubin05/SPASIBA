@@ -169,13 +169,46 @@ class CoreTests(unittest.TestCase):
         for _ in range(7):
             reader(image)
         self.assertEqual(FakeOCR.calls, 3)  # cycle 0, 3, 6
-        reused = reader(image, reuse=lambda bbox: {"plate_text": "cached", "format_valid": True})
+        reused = reader(image, reuse=lambda bbox, crop: {"plate_text": "cached", "format_valid": True})
         self.assertEqual(reused[0]["plate_text"], "cached")
+
+    def test_departed_car_is_noticed_even_while_cached(self):
+        rng = np.random.default_rng(0)
+        plate = (rng.integers(0, 255, (40, 100, 3))).astype(np.uint8)
+        empty = np.full((40, 100, 3), 90, dtype=np.uint8)
+        empty[::7] = 30  # 빈 주차칸 바닥 무늬
+        tracker = Tracker()
+        good = {"bbox": [0, 0, 100, 40], "plate_text": "52가3108", "raw_text": "52가3108", "format_valid": True,
+                "ocr_confidence": 0.9, "crop": plate}
+        for cycle in range(3):
+            tracker.presence(tracker.update([good], cycle), min_votes=2)
+        # 같은 모습이면 OCR 없이 재사용
+        self.assertTrue(tracker.cached_reading([0, 0, 100, 40], plate, min_votes=3))
+        # 차가 빠져 그 자리 모습이 달라지면 재사용하지 않고 다시 읽는다
+        self.assertIsNone(tracker.cached_reading([0, 0, 100, 40], empty, min_votes=3))
+        gone = {**good, "plate_text": "", "raw_text": "", "format_valid": False, "ocr_confidence": 0.0, "crop": empty}
+        departed = []
+        for cycle in range(3, 8):
+            pairs = tracker.update([gone], cycle)
+            departed += tracker.presence(pairs, min_votes=2)[1]
+        track = next(iter(tracker.tracks.values()))
+        self.assertIsNone(track.best(2))  # 번호판이 2번 연속 안 보이면 확정 해제
+        self.assertEqual(departed, ["52가3108"])  # 출차로 보고
+
+    def test_presence_reports_arrival_once(self):
+        tracker = Tracker()
+        good = {"bbox": [0, 0, 100, 40], "plate_text": "46오7191", "raw_text": "46오7191", "format_valid": True, "ocr_confidence": 0.9}
+        arrivals = [tracker.presence(tracker.update([good], cycle), min_votes=2)[0] for cycle in range(4)]
+        self.assertEqual(arrivals, [[], ["46오7191"], [], []])
 
     def test_skipped_zero_confidence_candidates_are_hidden(self):
         from visualization import is_displayable
-        self.assertFalse(is_displayable({"display_text": "", "plate_text": "", "ocr_confidence": 0.0}))
-        self.assertTrue(is_displayable({"display_text": "", "plate_text": "5273108", "ocr_confidence": 0.9}))
+        self.assertFalse(is_displayable({"display_text": "", "plate_text": "", "raw_text": "", "ocr_confidence": 0.0}))
+        # 임산부 주차 표시, 안내판 등 숫자가 4개 미만인 글자 영역은 숨긴다.
+        self.assertFalse(is_displayable({"display_text": "", "plate_text": "¥", "raw_text": "¥", "ocr_confidence": 0.37}))
+        self.assertFalse(is_displayable({"display_text": "", "plate_text": "B2주차장", "raw_text": "B2주차장", "ocr_confidence": 0.98}))
+        # 한글만 놓친 진짜 번호판은 보여 준다.
+        self.assertTrue(is_displayable({"display_text": "", "plate_text": "5273108", "raw_text": "527 3108", "ocr_confidence": 0.9}))
         self.assertTrue(is_displayable({"display_text": "52가3108", "ocr_confidence": 0.0}))
 
     def test_region_sharpness_prefers_sharp_image(self):

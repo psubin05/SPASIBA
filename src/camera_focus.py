@@ -22,6 +22,11 @@ def default_regions(width, height):
     return [(width // 8, height // 4, width * 7 // 8, height * 3 // 4)]
 
 
+def sweep_has_peak(scores, min_range=0.3) -> bool:
+    """초점 위치별 점수 차이가 거의 없으면 측정이 잘못된 것(렌즈가 안 움직였거나 프레임이 안 바뀜)으로 본다."""
+    return bool(scores) and max(scores.values()) - min(scores.values()) >= min_range
+
+
 def sweep_focus(set_focus, read_frame, regions, coarse, fine_step, settle_frames=8, samples=2):
     """초점값을 훑어 regions가 가장 선명한 값을 찾아 적용하고 (best, {값: 점수})를 돌려준다."""
     def measure(value):
@@ -91,11 +96,24 @@ def auto_focus_picamera(camera, find_regions=None, max_dioptres=10.0, coarse_ste
     camera.set_controls({"AfMode": controls.AfModeEnum.Manual})
 
     def set_focus(value):
+        # 렌즈가 실제로 그 위치에 도착한 프레임부터 재야 한다. 도착 전 프레임으로 재면 모든 위치 점수가
+        # 비슷해져 엉뚱한 값(예: 0.0=무한대)으로 고정된 적이 있다. 메타데이터의 실제 렌즈 위치로 확인한다.
         camera.set_controls({"LensPosition": float(value)})
-        time.sleep(0.3)
+        deadline = time.monotonic() + 1.5
+        while time.monotonic() < deadline:
+            actual = camera.capture_metadata().get("LensPosition")
+            if actual is not None and abs(float(actual) - float(value)) <= 0.05:
+                break
 
     coarse = [round(index * coarse_step, 2) for index in range(int(top / coarse_step) + 1)]
-    best, _ = sweep_focus(set_focus, lambda: camera.capture_array("main"), list(regions), coarse, fine_step,
-                          settle_frames=2, samples=2)
-    log(f"Pi Camera 초점 고정: LensPosition={best:.2f} (약 {100 / best if best else float('inf'):.0f}cm, 영역 {len(regions)}개 기준)")
+    best, scores = sweep_focus(set_focus, lambda: camera.capture_array("main"), list(regions), coarse, fine_step,
+                               settle_frames=1, samples=2)
+    if not sweep_has_peak(scores):
+        camera.set_controls({"AfMode": controls.AfModeEnum.Continuous})
+        log(f"Pi Camera 초점 측정 실패(위치별 선명도 차이 {max(scores.values()) - min(scores.values()):.2f}); "
+            "연속 자동초점을 유지합니다. 화면 앞을 가리지 말고 다시 시작해 보세요.")
+        return None
+    distance = f"약 {100 / best:.0f}cm" if best else "무한대"
+    log(f"Pi Camera 초점 고정: LensPosition={best:.2f} ({distance}, 영역 {len(regions)}개 기준, "
+        f"선명도 {min(scores.values()):.2f}~{max(scores.values()):.2f})")
     return best

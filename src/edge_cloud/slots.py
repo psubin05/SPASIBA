@@ -31,7 +31,13 @@ class SlotResolver:
         if not bbox or len(bbox) != 4:
             return []
         point = ((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
-        return [slot for slot, polygon in self.config.rois.items() if contains(polygon, point)]
+        matches = [slot for slot, polygon in self.config.rois.items() if contains(polygon, point)]
+        if len(matches) > 1:
+            cores = getattr(self.config, 'core_rois', {}) or {}
+            narrowed = [slot for slot in matches if slot in cores and contains(cores[slot], point)]
+            if len(narrowed) == 1:
+                return narrowed
+        return matches
 
     def resolve(self, bbox):
         matches = self.candidates(bbox)

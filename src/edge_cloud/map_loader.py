@@ -13,7 +13,7 @@ class ParkingMap:
         self.owners = {}
         for row in data['slots']:
             slot, camera = row['slot_id'], row['camera_id']
-            if slot in self.owners or camera not in self.cameras:
+            if slot in self.owners or (camera is not None and camera not in self.cameras):
                 raise ValueError(f'invalid or duplicate map assignment: {slot} -> {camera}')
             self.owners[slot] = camera
 
@@ -40,11 +40,11 @@ class ParkingMap:
         self.validate_camera(camera)
         owner = self.camera_for(slot)
         if owner != camera:
-            raise ValueError(f'{slot} is assigned to {owner}, not {camera}.')
+            raise ValueError(f'{slot} is assigned to {owner or "no camera"}, not {camera}.')
 
     def validate_config(self, config):
         self.validate_camera(config.camera_id)
-        slots = ([config.single_slot] if config.single_slot else []) + list(config.rois)
+        slots = ([config.single_slot] if config.single_slot else []) + list(config.rois) + list(config.core_rois)
         for slot in slots:
             self.validate_assignment(config.camera_id, slot)
         return self.slots_for(config.camera_id)

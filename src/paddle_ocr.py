@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import os
+import re
 import time
 from pathlib import Path
 
 import numpy as np
 
-from postprocessing import extract_plate
-from preprocessing import variants
+from postprocessing import USE_CHARS, extract_plate, normalize
+from preprocessing import resize_for_ocr, variants
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -205,5 +206,22 @@ class SubinPaddleOCR:
                 candidates.append(candidate)
                 if candidate["format_valid"] and candidate["ocr_confidence"] >= self.FAST_ACCEPT_CONFIDENCE:
                     return {**candidate, "alternatives": candidates}
+        # On a two-line regional plate the full-crop OCR may repeatedly read
+        # only the lower row (e.g. '가1840'). Read each row once more and accept
+        # the merge only when it forms a complete plate with the same suffix.
+        suffixes = [normalize(item["raw_text"])[-4:] for item in candidates
+                    if re.search(rf"[{re.escape(USE_CHARS)}][0-9]{{4}}$", normalize(item["raw_text"]))]
+        if two_line_likely and suffixes and height >= 40:
+            split = round(height * 0.45)
+            top = self._run_recognition(resize_for_ocr(crop[:split]), "top_line")
+            bottom = self._run_recognition(resize_for_ocr(crop[split:]), "bottom_line")
+            raw = top["raw_text"] + bottom["raw_text"]
+            plate, valid = extract_plate(raw)
+            merged = {**bottom, "plate_text": plate, "raw_text": raw,
+                      "format_valid": valid, "ocr_confidence": min(top["ocr_confidence"], bottom["ocr_confidence"]),
+                      "method": "split"}
+            candidates.append(merged)
+            if valid and plate[-4:] in suffixes:
+                return {**merged, "alternatives": candidates}
         best = max(candidates, key=lambda item: (item["format_valid"], item["ocr_confidence"]))
         return {**best, "alternatives": candidates}

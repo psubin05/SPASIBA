@@ -16,14 +16,15 @@ class HybridPlateReader:
         self._proposals = []
 
     def __call__(self, image, reuse=None):
-        """reuse(bbox) -> 재사용할 OCR 결과 또는 None (예: Tracker.cached_reading)."""
+        """reuse(bbox, crop) -> 재사용할 OCR 결과 또는 None (예: Tracker.cached_reading).
+        crop을 같이 넘겨, 그 자리 모습이 달라졌으면(차가 빠짐) 재사용하지 않게 한다."""
         if self._cycle % self.proposal_every == 0:
             self._proposals = self.ocr.propose(image)
         self._cycle += 1
         results = []
         for detection in self.detector(image, self._proposals):
             started = time.perf_counter()
-            reading = (reuse(detection.bbox) if reuse else None) or self.ocr.recognize(detection.crop)
+            reading = (reuse(detection.bbox, detection.crop) if reuse else None) or self.ocr.recognize(detection.crop)
             results.append({
                 **reading,
                 "bbox": list(detection.bbox),
