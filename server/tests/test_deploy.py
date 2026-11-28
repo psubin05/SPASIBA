@@ -11,7 +11,7 @@ from app.config import Settings
 SERVER = Path(__file__).resolve().parents[1]
 REPO = SERVER.parent
 DEPLOY = SERVER / 'deploy'
-MAP = REPO / 'map/b2_layout_1118.json'
+MAP = REPO / 'map/b2_layout_model.json'
 
 
 def _env(path: Path) -> dict:
@@ -81,7 +81,7 @@ def test_env_prod_example_matches_settings(monkeypatch):
     for key, value in env.items():
         monkeypatch.setenv(key, value)
     settings = Settings.from_env()
-    assert settings.mqtt_enabled and not settings.mqtt_tls and settings.map_file == 'map/b2_layout_1118.json'
+    assert settings.mqtt_enabled and not settings.mqtt_tls and settings.map_file == 'map/b2_layout_model.json'
 
 
 def test_compose_env_example_has_domain_and_email():
