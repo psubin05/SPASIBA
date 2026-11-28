@@ -1,0 +1,224 @@
+// SPASIBA 이용자 웹: 인트로, 주차장 지도, QR과 핀 출발, 차량 검색, 경로 위를 달리는 시바견
+import { buildGraph, shortestPath, nearestNode, pickRotation, walkText, dogPose, mapBoard } from './logic.js';
+import { createIntro, DOG } from './intro.js';
+
+const $ = id => document.getElementById(id);
+const FLOOR = 'B2';
+const params = new URLSearchParams(location.search);
+
+let map = null, graph = null, rot = 0;
+let origin = null;     // { kind: 'qr' | 'pin', id, node, label }
+let found = null;      // 찾은 주차 칸 (map.slots 항목)
+let route = null;      // { nodes: [node_id], dist }
+let pinMode = false, now = 0;
+
+async function getJson(url) {
+  const r = await fetch(url, { headers: { Accept: 'application/json' } });
+  let body = null; try { body = await r.json(); } catch { /* 본문 없음 */ }
+  return { ok: r.ok, status: r.status, body };
+}
+const floorText = f => { const m = /^B(\d+)$/.exec(f || ''); return m ? `지하 ${m[1]}층` : (f || ''); };
+const zoneText = id => { const z = map && map.zones.find(z => z.zone_id === id); return z ? `${z.name}구역` : ''; };
+
+/* ---------- ① 인트로 ---------- */
+const introPhone = $('introPhone'), scroller = $('intro');
+const intro = createIntro($('introCanvas'), introPhone);
+let autoStart = null;  // QR로 들어오면 자동 재생 시작 시각
+const AUTO_SECONDS = 2.5;
+
+function introProgress() {
+  if (autoStart !== null) return Math.min(1, (now - autoStart) / AUTO_SECONDS);
+  return Math.min(1, scroller.scrollTop / Math.max(1, scroller.scrollHeight - scroller.clientHeight));
+}
+function drawIntroText(p) {
+  $('t1').style.opacity = Math.max(0, 1 - p * 4);
+  $('t2').style.opacity = p > 0.7 && p < 0.95 ? 1 : 0;
+  $('scrollHint').style.opacity = autoStart === null && p < 0.9 ? 1 : 0;
+  $('cta').classList.toggle('show', autoStart === null && p > 0.93);
+}
+function showApp() {
+  if (!introPhone.hidden) {
+    introPhone.hidden = true; $('app').hidden = false; document.body.classList.remove('intro-on');
+    document.querySelector('meta[name=theme-color]').content = '#f2fbee';
+    drawMap();
+  }
+}
+$('cta').onclick = showApp;
+
+/* ---------- ② 주차장 지도 ---------- */
+const svg = $('map'), NS = 'http://www.w3.org/2000/svg';
+let g = null, dog = null, dogStart = 0, facing = 1;
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+function css(v) { return getComputedStyle(document.body).getPropertyValue(v).trim(); }
+
+function drawMap() {
+  if (!map) return; svg.innerHTML = '';
+  const b = mapBoard(map), L = map.layout || {}, cx0 = b.x + b.width / 2, cy0 = b.y + b.depth / 2;
+  const side = rot === 90 || rot === 270, vw = side ? b.depth : b.width, vh = side ? b.width : b.depth;
+  svg.setAttribute('viewBox', `${cx0 - vw / 2 - 0.6} ${cy0 - vh / 2 - 0.6} ${vw + 1.2} ${vh + 1.2}`);
+  g = el('g', { transform: `rotate(${rot} ${cx0} ${cy0})` });   // 입구가 화면 아래로
+  const up = (x, y) => `rotate(${-rot} ${x} ${y})`;              // 글자는 똑바로
+  el('rect', { x: b.x, y: b.y, width: b.width, height: b.depth, fill: css('--bg'), stroke: css('--muted'), 'stroke-width': .08 }, g);
+  for (const a of L.aisles || []) el('rect', { x: a.x, y: a.y, width: a.width, height: a.depth, fill: css('--road') }, g);
+  for (const w of L.sidewalks || []) el('rect', { x: w.x, y: w.y, width: w.width, height: w.depth, fill: css('--walk') }, g);
+  for (const c of L.crosswalks || []) {
+    if (c.width < c.depth) for (let y = c.y + .15; y < c.y + c.depth - .1; y += .45) el('rect', { x: c.x, y, width: c.width, height: .22, fill: css('--bg') }, g);
+    else for (let x = c.x + .15; x < c.x + c.width - .1; x += .45) el('rect', { x, y: c.y, width: .22, height: c.depth, fill: css('--bg') }, g);
+  }
+  for (const sl of map.slots) {
+    const p = sl.polygon, isFound = found && found.slot_id === sl.slot_id;
+    el('polygon', { points: p.map(v => v.join(' ')).join(' '), fill: isFound ? css('--accent') : css('--slot'), stroke: css('--fg'), 'stroke-width': .06, opacity: isFound ? 1 : .95 }, g);
+    const xs = p.map(v => v[0]), ys = p.map(v => v[1]);
+    const cxp = (Math.min(...xs) + Math.max(...xs)) / 2, cyp = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const t = el('text', { x: cxp, y: cyp, 'font-size': .9, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: isFound ? css('--bg') : css('--fg'), 'font-weight': 700, transform: up(cxp, cyp) }, g);
+    t.textContent = sl.name.split(' ')[0];
+  }
+  for (const q of map.qr_locations) {
+    const n = graph.nodes[q.node_id]; if (!n) continue;
+    el('rect', { x: n.x - .45, y: n.y - .45, width: .9, height: .9, rx: .15, fill: css('--fg') }, g);
+    const t = el('text', { x: n.x, y: n.y + .05, 'font-size': .45, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: css('--bg'), transform: up(n.x, n.y) }, g); t.textContent = 'QR';
+  }
+  if (route) el('polyline', { points: route.nodes.map(n => `${graph.nodes[n].x} ${graph.nodes[n].y}`).join(' '), fill: 'none', stroke: css('--route'), 'stroke-width': .35, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  if (origin) { const n = graph.nodes[origin.node]; el('circle', { cx: n.x, cy: n.y, r: .7, fill: css('--accent'), stroke: css('--bg'), 'stroke-width': .2 }, g); }
+  dog = null;
+  if (route && route.nodes.length > 1) { dog = el('g', {}, g); dog.img = el('image', { href: DOG[0], x: -1.6, y: -2.3, width: 3.2, height: 2.35 }, dog); dogStart = now; }
+}
+
+function moveDog() {
+  if (!dog || !route) return;
+  const pose = dogPose(route.nodes.map(n => graph.nodes[n]), now - dogStart);
+  const a = rot * Math.PI / 180, sx = pose.dx * Math.cos(a) - pose.dy * Math.sin(a);   // 화면에서 가로 방향
+  if (Math.abs(sx) > 1e-6) facing = sx > 0 ? 1 : -1;
+  dog.img.setAttribute('href', DOG[pose.running ? Math.floor(now * 9) % 2 : 1]);
+  dog.setAttribute('transform', `translate(${pose.x} ${pose.y}) rotate(${-rot}) scale(${facing} 1)`);
+}
+
+svg.addEventListener('click', ev => {
+  if (!pinMode || !g) return;
+  const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const p = pt.matrixTransform(g.getScreenCTM().inverse());
+  const n = nearestNode(map, p.x, p.y); if (!n) return;
+  setPin(false);
+  setOrigin({ kind: 'pin', node: n.node_id, label: '지도에서 찍은 위치' });
+});
+
+/* ---------- 출발 위치 ---------- */
+function setPin(on) {
+  pinMode = on; $('btnPin').classList.toggle('on', on);
+  $('where').textContent = on ? '지도에서 지금 서 있는 곳을 눌러 주세요' : (origin ? '출발: ' + origin.label : '출발 위치를 정해 주세요');
+}
+async function setOrigin(o) {
+  origin = o; $('where').textContent = '출발: ' + o.label;
+  await updateRoute();
+}
+async function setQrOrigin(id) {
+  const r = await getJson(`/qr/${encodeURIComponent(id)}`).catch(() => null);
+  if (!r || !r.ok || !graph.nodes[r.body.node_id]) { $('where').textContent = 'QR을 다시 찍어 주세요'; return false; }
+  await setOrigin({ kind: 'qr', id, node: r.body.node_id, label: r.body.name });
+  return true;
+}
+$('btnPin').onclick = () => setPin(!pinMode);
+
+/* ---------- QR 찍기 ---------- */
+let qrStream = null;
+function closeQr() {
+  $('qrModal').classList.remove('open');
+  if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+}
+function qrIdFrom(text) {
+  try { return new URL(text, location.href).searchParams.get('qr') || text.trim(); } catch { return text.trim(); }
+}
+$('btnQr').onclick = async () => {
+  $('qrModal').classList.add('open'); $('qrVideo').hidden = true;
+  if (!('BarcodeDetector' in window) || !navigator.mediaDevices) { $('qrMsg').textContent = '핸드폰 카메라로 입구 QR을 찍어 주세요'; return; }
+  $('qrMsg').textContent = '입구의 QR을 화면에 맞춰 주세요';
+  try {
+    qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const video = $('qrVideo'); video.srcObject = qrStream; video.hidden = false; await video.play();
+    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+    const scan = async () => {
+      if (!qrStream) return;
+      const codes = await detector.detect(video).catch(() => []);
+      if (codes.length) { closeQr(); await setQrOrigin(qrIdFrom(codes[0].rawValue)); return; }
+      requestAnimationFrame(scan);
+    };
+    scan();
+  } catch {
+    $('qrMsg').textContent = '핸드폰 카메라로 입구 QR을 찍어 주세요';
+  }
+};
+$('qrClose').onclick = closeQr;
+
+/* ---------- 차량 검색과 경로 ---------- */
+function showResult(message) {
+  const box = $('result');
+  if (!found) { box.textContent = message || ''; return; }
+  let html = `<b>${found.name}</b><br>${floorText(map.floor)} ${zoneText(found.zone_id)}<br>`;
+  if (message) html += message;
+  else if (route) { const w = walkText(route.dist); html += `걸어서 <b style="font-size:15px">${w.meters}m</b><br>약 ${w.minutes}분`; }
+  box.innerHTML = html;
+}
+async function updateRoute() {
+  route = null; let message = '';
+  if (found && !origin) message = '출발 위치를 먼저 정해 주세요';
+  else if (found && origin) {
+    if (origin.kind === 'qr') {
+      const r = await getJson(`/route?from=${encodeURIComponent(origin.id)}&to=${encodeURIComponent(found.slot_id)}`).catch(() => null);
+      if (r && r.ok) route = { nodes: r.body.path.map(p => p.node), dist: r.body.distance_m };
+    } else {
+      const r = shortestPath(graph, origin.node, found.node_id);
+      if (r) route = { nodes: r.path, dist: r.dist };
+    }
+    if (!route) message = '갈 수 있는 길을 찾지 못했어요';
+  }
+  drawMap(); showResult(message);
+}
+$('searchForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const plate = $('plate').value.replace(/\s/g, '');
+  $('plate').blur();
+  found = null; route = null;
+  if (!plate) { drawMap(); showResult('차량번호를 넣어 주세요'); return; }
+  const r = await getJson(`/vehicles/${encodeURIComponent(plate)}/last-location`).catch(() => null);
+  if (!r) { drawMap(); showResult('서버에 연결하지 못했어요'); return; }
+  if (r.status === 404) { drawMap(); showResult('아직 주차 위치를 찾지 못했어요'); return; }
+  if (!r.ok) { drawMap(); showResult('차량번호를 다시 확인해 주세요'); return; }
+  if (r.body.status !== 'CONFIRMED') {
+    drawMap();
+    showResult(r.body.zone_id ? `주차 위치를 확인하고 있어요<br>${zoneText(r.body.zone_id)} 근처에 있어요` : '주차 위치를 확인하고 있어요');
+    return;
+  }
+  found = map.slots.find(s => s.slot_id === r.body.slot_id) || null;
+  if (!found) { drawMap(); showResult('아직 주차 위치를 찾지 못했어요'); return; }
+  await updateRoute();
+};
+
+/* ---------- 시작 ---------- */
+function loop(ts) {
+  now = ts / 1000;
+  if (!introPhone.hidden) {
+    const p = introProgress();
+    intro.draw(p, now, map); drawIntroText(p);
+    if (autoStart !== null && p >= 1) showApp();
+  }
+  moveDog();
+  requestAnimationFrame(loop);
+}
+
+async function start() {
+  const r = await getJson(`/web/map?floor=${FLOOR}`).catch(() => null);
+  if (r && r.ok) {
+    map = r.body; graph = buildGraph(map); rot = pickRotation(map);
+    $('lotSub').textContent = `${floorText(map.floor)} 주차장 ${map.slots.length}면`;
+  } else {
+    $('where').textContent = '지도를 불러오지 못했어요';
+  }
+  const qr = params.get('qr');
+  if (qr && map) {
+    autoStart = now; $('skipHint').hidden = false;
+    introPhone.addEventListener('click', showApp, { once: true });
+    await setQrOrigin(qr);
+  }
+}
+requestAnimationFrame(loop);
+start();

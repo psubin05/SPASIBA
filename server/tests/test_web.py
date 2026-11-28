@@ -66,3 +66,58 @@ def test_web_logic_node_tests():
     repo = Path(__file__).resolve().parents[2]
     result = subprocess.run([node, '--test', 'web/tests'], cwd=repo, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout[-2000:]
+
+
+# ---------- 화면 파일 검사 (시안 D 옮기기) ----------
+import re
+from pathlib import Path
+
+WEB = Path(__file__).resolve().parents[2] / 'web'
+
+
+def _user_texts():
+    html = (WEB / 'index.html').read_text(encoding='utf-8')
+    texts = re.findall(r'>([^<>]*[가-힣][^<>]*)<', html)
+    texts += re.findall(r'placeholder="([^"]*)"', html)
+    for js in WEB.glob('*.js'):
+        for groups in re.findall(r"'([^'\n]*)'|`([^`]*)`|\"([^\"\n]*)\"", js.read_text(encoding='utf-8')):
+            texts += [t for t in groups if re.search('[가-힣]', t)]
+    return texts
+
+
+def test_copy_has_no_ai_punctuation():
+    texts = _user_texts()
+    assert texts
+    bad = [t for t in texts if re.search(r'[?,·]', re.sub(r'\$\{[^}]*\}', '', t))]
+    assert not bad, bad
+
+
+def test_intro_copy_matches_mockup():
+    html = (WEB / 'index.html').read_text(encoding='utf-8')
+    for s in ('SPASIBA', 'Smart Parking AI System', 'for Intelligent Bay Assistant', '실내 주차장 길찾기 시스템',
+              '내 차 찾으러 가기', '내 차 찾기', 'QR 찍기', '지도에서 찍기', '차량번호 예) 12가3456'):
+        assert s in html, s
+
+
+def test_no_mockup_leftovers():
+    html = (WEB / 'index.html').read_text(encoding='utf-8')
+    assert 'data-theme' not in html and '(시안)' not in html and 'value="12가3456"' not in html
+    assert "fetch('map.json')" not in (WEB / 'app.js').read_text(encoding='utf-8')
+
+
+def test_app_uses_server_apis_and_messages():
+    js = (WEB / 'app.js').read_text(encoding='utf-8')
+    for api in ('/web/map?floor=', '/qr/', '/route?from=', '/last-location'):
+        assert api in js, api
+    for msg in ('아직 주차 위치를 찾지 못했어요', '주차 위치를 확인하고 있어요',
+                '갈 수 있는 길을 찾지 못했어요', '출발 위치를 먼저 정해 주세요', 'QR을 다시 찍어 주세요',
+                '핸드폰 카메라로 입구 QR을 찍어 주세요'):
+        assert msg in js, msg
+
+
+def test_web_flow_qr_route_and_unknown_plate(web_client):
+    qr = web_client.get('/qr/QR-B2-ENT2').json()
+    route = web_client.get('/route', params={'from': 'QR-B2-ENT2', 'to': 'B2-A-03'}).json()
+    assert route['path'][0]['node'] == qr['node_id']
+    r = web_client.get('/vehicles/99가9999/last-location')
+    assert r.status_code == 404 and r.json()['error']['code'] == 'NOT_FOUND'
