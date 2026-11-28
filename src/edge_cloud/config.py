@@ -22,6 +22,8 @@ class Config:
     min_votes: int = 5
     single_slot: str | None = None
     rois: dict = field(default_factory=dict)
+    roi_resolution: dict | None = None
+    map_path: str | None = str(Path(__file__).resolve().parents[2] / 'map/b2_layout_1118.json')
     # Explicit rehearsal opt-in; this does NOT detect that a vehicle stopped.
     publish_on_consensus: bool = False
     crop_enabled: bool = False
@@ -52,9 +54,17 @@ class Config:
         for slot in ([self.single_slot] if self.single_slot else []) + list(self.rois):
             if not re.fullmatch(r"[A-Za-z0-9]+-[A-Za-z0-9]+-[0-9]{2}", slot):
                 raise ValueError("slot_id must have format {floor}-{zone}-{number}")
+        if self.roi_resolution is not None:
+            if not isinstance(self.roi_resolution, dict) or set(self.roi_resolution) != {'width', 'height'} or any(type(v) is not int or v < 1 for v in self.roi_resolution.values()):
+                raise ValueError('roi_resolution requires positive integer width and height')
+        from .roi import validate_polygon
         for polygon in self.rois.values():
-            if len(polygon) < 3 or any(len(p) != 2 or any(not isinstance(v, (int, float)) for v in p) for p in polygon):
-                raise ValueError("ROI requires at least three pixel coordinate pairs")
+            validate_polygon(polygon, self.roi_resolution)
+        if self.rois and not self.roi_resolution:
+            raise ValueError('roi_resolution is required for configured ROIs')
+        if self.map_path:
+            from .map_loader import ParkingMap
+            ParkingMap(self.map_path).validate_config(self)
 
     @classmethod
     def load(cls, path):

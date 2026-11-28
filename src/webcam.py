@@ -75,6 +75,7 @@ def main():
                 pairs = tracker.update(current, frame_index)
                 if edge:
                     try:
+                        edge.set_frame_size(frame.shape[1], frame.shape[0])
                         edge.observe(pairs)
                     except Exception:
                         logging.exception("Edge event deferred; OCR continues")
@@ -102,7 +103,7 @@ def main():
                         for item in results
                     ))
                 previous = summary
-            shown = draw_results(frame, results)
+            shown = draw_results(frame, results, edge, args.show_roi)
             if not args.headless:
                 cv2.imshow("SPASIBA hybrid: plate_v3 + Subin PaddleOCR", shown)
                 key = cv2.waitKey(1) & 0xFF

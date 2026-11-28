@@ -98,6 +98,7 @@ def main():
                 pairs = tracker.update(current, frame_index)
                 if edge:
                     try:
+                        edge.set_frame_size(frame.shape[1], frame.shape[0])
                         edge.observe(pairs)
                     except Exception:
                         logging.exception("Edge event deferred; OCR continues")
@@ -125,7 +126,7 @@ def main():
             instant_fps = 1.0 / elapsed
             measured_fps = instant_fps if not measured_fps else measured_fps * 0.85 + instant_fps * 0.15
             if args.display:
-                shown = draw_results(frame, results)
+                shown = draw_results(frame, results, edge, args.show_roi)
                 status = f"Pi Camera FPS~{measured_fps:.1f} plates={len(results)} interval={args.process_every}"
                 cv2.putText(shown, status, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 4, cv2.LINE_AA)
                 cv2.putText(shown, status, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2, cv2.LINE_AA)

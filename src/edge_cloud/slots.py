@@ -11,6 +11,8 @@ def contains(polygon, point):
     x, y = point
     inside = False
     for a, b in zip(polygon, polygon[1:] + polygon[:1]):
+        if abs((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])) < 1e-8 and min(a[0],b[0]) <= x <= max(a[0],b[0]) and min(a[1],b[1]) <= y <= max(a[1],b[1]):
+            return True  # Boundary is inclusive; adjacent ROIs become ambiguous.
         if (a[1] > y) != (b[1] > y):
             crossing = (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]
             if x < crossing:

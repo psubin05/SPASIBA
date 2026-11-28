@@ -1,0 +1,15 @@
+{
+  "camera_id": "CAM-B2-01",
+  "map_path": "map/b2_layout_1118.json",
+  "host": "",
+  "port": 8883,
+  "tls": true,
+  "database": "outputs/CAM-B2-01/events.sqlite3",
+  "roi_resolution": null,
+  "single_slot": null,
+  "rois": {},
+  "min_votes": 5,
+  "publish_on_consensus": false,
+  "crop_enabled": false,
+  "crop_ttl": 600
+}

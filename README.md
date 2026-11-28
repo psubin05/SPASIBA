@@ -162,3 +162,23 @@ deactivate 2>/dev/null || true
 source .venv/bin/activate
 bash run_pi_camera.sh --width 1280 --height 720 --det-size 640 --process-every 10
 ```
+
+## 18면 지도와 카메라 ROI (라즈베리파이)
+
+설치와 전체 절차는 [ROI 설정](docs/ROI_CALIBRATION_GUIDE.md), [주차면 매핑](docs/PARKING_SLOT_MAPPING.md), [서버 연결 점검](docs/PI_SERVER_INTEGRATION_CHECKLIST.md)을 참조한다. 아래 명령은 저장소 루트에서 실행한다. 기존 가상환경을 먼저 활성화한다: `source .venv/bin/activate`.
+
+```bash
+# 기존 OCR 단독 실행
+bash run_webcam.sh --camera 0 --det-size 960 --process-every 3 --min-votes 2
+# 담당 면 확인 및 실제 영상 ROI 저장
+.venv/bin/python src/calibrate_roi.py --map map/b2_layout_1118.json --camera-id CAM-B2-01 --list-slots
+.venv/bin/python src/calibrate_roi.py --camera 0 --camera-id CAM-B2-01 --map map/b2_layout_1118.json --width 1280 --height 720 --output config/edge.cam01.local.json
+# 로컬 화면 확인 (MQTT 없음)
+bash run_webcam.sh --camera 0 --width 1280 --height 720 --det-size 960 --process-every 3 --min-votes 2 --edge-config config/edge.cam01.local.json --show-roi
+# MQTT 포함
+bash run_webcam.sh --camera 0 --width 1280 --height 720 --det-size 960 --process-every 3 --min-votes 2 --mqtt --edge-config config/edge.cam01.local.json --show-roi
+# Pi Camera는 기존 --display 옵션 유지
+bash run_pi_camera.sh --width 1280 --height 720 --display --edge-config config/edge.cam01.local.json --show-roi
+```
+
+`config/edge.cam01.example.json` 등은 좌표가 비어 있는 템플릿이다. 실제 카메라 배치 후 보정 도구로 `.local.json`을 만든다. MQTT 인증 정보는 `SPASIBA_HOST`, `SPASIBA_USERNAME`, `SPASIBA_PASSWORD`, 필요 시 `SPASIBA_CA`, `SPASIBA_CERT`, `SPASIBA_KEY` 환경변수로 제공한다. 시연의 `publish_on_consensus=true`는 정차 판정이 아니다.

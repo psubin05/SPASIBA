@@ -63,6 +63,10 @@ class Store:
         with self.lock:
             return self.db.execute("SELECT count(*) FROM outbox").fetchone()[0]
 
+    def pending_event(self, event_id):
+        with self.lock:
+            return self.db.execute("SELECT 1 FROM outbox WHERE event_id=?", (event_id,)).fetchone() is not None
+
     def close(self):
         with self.lock:
             self.db.close()
