@@ -17,7 +17,7 @@ from .config import Settings
 from .db import Database
 from .mqtt_listener import MqttListener
 from .parking import ParkingError
-from .routers import parking, admin, maps, simulator
+from .routers import parking, admin, maps, simulator, web
 from .map_service import seed_sample, ROOT
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -45,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.db = database
     app.state.mqtt = mqtt
     app.mount('/simulator/assets', StaticFiles(directory=ROOT / 'simulator'), name='simulator-assets')
+    app.mount('/web/assets', StaticFiles(directory=ROOT / 'web'), name='web-assets')
 
     @app.middleware('http')
     async def no_stale_response(request, call_next):
@@ -81,6 +82,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin.router)
     app.include_router(maps.router)
     app.include_router(simulator.router)
+    app.include_router(web.router)
     return app
 
 
