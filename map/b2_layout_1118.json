@@ -480,7 +480,7 @@
       "slot_id": "B2-C-01",
       "zone_id": "B2-C",
       "camera_id": "CAM-B2-02",
-      "name": "C-01 장애인",
+      "name": "C-01 경차",
       "node_id": "N-C01",
       "roi": null,
       "polygon": [
@@ -506,7 +506,7 @@
       "slot_id": "B2-C-02",
       "zone_id": "B2-C",
       "camera_id": "CAM-B2-02",
-      "name": "C-02 장애인",
+      "name": "C-02 임산부",
       "node_id": "N-C02",
       "roi": null,
       "polygon": [
@@ -558,7 +558,7 @@
       "slot_id": "B2-C-04",
       "zone_id": "B2-C",
       "camera_id": "CAM-B2-02",
-      "name": "C-04 임산부",
+      "name": "C-04 장애인",
       "node_id": "N-C04",
       "roi": null,
       "polygon": [
@@ -584,7 +584,7 @@
       "slot_id": "B2-C-05",
       "zone_id": "B2-C",
       "camera_id": "CAM-B2-02",
-      "name": "C-05 경차",
+      "name": "C-05 장애인",
       "node_id": "N-C05",
       "roi": null,
       "polygon": [
