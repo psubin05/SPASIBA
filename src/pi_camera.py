@@ -8,12 +8,19 @@ from pathlib import Path
 
 import cv2
 
+from camera_focus import auto_focus_picamera
 from detector import PlateDetector
 from paddle_ocr import SubinPaddleOCR
 from pipeline import HybridPlateReader
 from tracking import Tracker
-from visualization import draw_results
+from visualization import draw_results, is_displayable
 from edge_cloud.runtime import add_arguments, optional_runtime
+
+
+def focus_value(text):
+    if text is None or text == "auto":
+        return text
+    return float(text)
 
 
 def parse_args():
@@ -27,6 +34,11 @@ def parse_args():
     parser.add_argument("--detector-model", help="plate_v3.pt 경로; 기본값은 기존 soogguang 상대 경로")
     parser.add_argument("--tile-detect", action="store_true")
     parser.add_argument("--text-proposals", action="store_true", help="PP-OCR 글자 영역 검출로 plate_v3가 놓친 번호판 후보 추가 (느려짐)")
+    parser.add_argument("--proposal-every", type=int, default=5,
+                        help="--text-proposals 사용 시 글자 영역 검출을 N번 인식마다 한 번만 새로 실행")
+    parser.add_argument("--focus", type=focus_value,
+                        help="auto(시작 시 번호판이 가장 선명한 렌즈 위치로 고정) 또는 LensPosition 디옵터 값(예: 2.0). "
+                             "미지정 시 연속 자동초점(화면 가운데 기준이라 뒤쪽 번호판이 흐려질 수 있음)")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--ocr-device", default="cpu")
     parser.add_argument("--robust", action="store_true")
@@ -77,9 +89,17 @@ def main():
         PlateDetector(model_path=args.detector_model, confidence=args.det_conf, image_size=args.det_size,
                       device=args.device, tiled=args.tile_detect),
         ocr,
+        proposal_every=args.proposal_every,
     )
     tracker = Tracker(max_age=max(30, args.process_every * 6))
     camera = configure_camera(args)
+    if args.focus == "auto":
+        print("번호판 기준으로 Pi Camera 초점을 맞추는 중입니다...")
+        auto_focus_picamera(camera, lambda frame: [d.bbox for d in reader.detector(frame, ocr.propose(frame))])
+    elif args.focus is not None:
+        from libcamera import controls
+        camera.set_controls({"AfMode": controls.AfModeEnum.Manual, "LensPosition": float(args.focus)})
+        print(f"Pi Camera 초점 고정: LensPosition={args.focus}")
     edge = optional_runtime(args)
     output_dir = Path(args.output)
     frame_index, results, previous = 0, [], ()
@@ -88,11 +108,12 @@ def main():
     try:
         while True:
             started = time.perf_counter()
-            rgb = camera.capture_array("main")
-            frame = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+            # Picamera2의 RGB888은 메모리상 B,G,R 순서라 OpenCV(BGR)에 그대로 쓴다.
+            # (예전에는 RGB2BGR로 한 번 더 뒤집어 노란 번호판이 청록색으로 보였다.)
+            frame = camera.capture_array("main")
             if frame_index % args.process_every == 0:
                 try:
-                    current = reader(frame)
+                    current = reader(frame, lambda bbox: tracker.cached_reading(bbox, min_votes=args.min_votes + 1))
                 except Exception:
                     logging.exception("OCR frame failed; retrying on next processing frame")
                     current = []
@@ -114,6 +135,8 @@ def main():
                         item["votes"] = int(result["format_valid"])
                     item["track_id"] = track.track_id
                     results.append(item)
+                # 글자도 없고 OCR 신뢰도 0인 후보(번호판이 아닌 글자 영역)는 표시·로그에서 뺀다.
+                results = [item for item in results if is_displayable(item)]
                 summary = tuple(item["display_text"] for item in results)
                 if summary and summary != previous:
                     print(f"[{datetime.now():%H:%M:%S}] " + ", ".join(

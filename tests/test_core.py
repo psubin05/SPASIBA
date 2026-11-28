@@ -7,6 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from postprocessing import extract_plate
 from tracking import Tracker, hangul_misread_of
 from paddle_ocr import _reading_order, is_signage, text_proposals
+from pipeline import HybridPlateReader
+from camera_focus import region_sharpness
+import cv2
 from preprocessing import resize_for_ocr
 from detector import PlateDetector
 import numpy as np
@@ -119,6 +122,68 @@ class CoreTests(unittest.TestCase):
         self.assertTrue(hangul_misread_of("1840", "서울0가1840"))
         self.assertTrue(hangul_misread_of("46981", "서울1나6981"))
         self.assertFalse(hangul_misread_of("8974321", "167모3942"))
+
+    def test_confirmed_stationary_plate_skips_ocr_but_reverifies(self):
+        tracker = Tracker()
+        good = {"bbox": [0, 0, 100, 40], "plate_text": "52가3108", "raw_text": "52가3108", "format_valid": True, "ocr_confidence": 0.9}
+        for cycle in range(3):
+            tracker.update([good], cycle)
+        pattern = []
+        for cycle in range(3, 13):
+            cached = tracker.cached_reading([1, 0, 101, 40], min_votes=3, verify_every=5)
+            pattern.append(bool(cached))
+            tracker.update([{**good, "bbox": [1, 0, 101, 40]} if not cached else {**cached, "bbox": [1, 0, 101, 40]}], cycle)
+        # 5번에 4번은 재사용, 1번은 실제 OCR로 다시 확인한다.
+        self.assertEqual(pattern, [True, True, True, True, False] * 2)
+        track = next(iter(tracker.tracks.values()))
+        self.assertEqual(len(track.readings), 5)  # 재사용 결과는 투표에 들어가지 않는다
+        self.assertIsNone(tracker.cached_reading([300, 0, 400, 40]))  # 다른 위치는 OCR
+        # 같은 번호판을 감싼 넓은 박스(글자 영역 후보)도 재사용 대상이다.
+        self.assertTrue(tracker.cached_reading([-8, -14, 109, 45], min_votes=3, verify_every=5))
+
+    def test_repeatedly_invalid_candidate_is_skipped(self):
+        tracker = Tracker()
+        sign = {"bbox": [0, 0, 100, 40], "plate_text": "B2주차장", "raw_text": "B2주차장", "format_valid": False, "ocr_confidence": 0.9}
+        for cycle in range(2):
+            tracker.update([sign], cycle)
+        self.assertIsNone(tracker.cached_reading([0, 0, 100, 40]))
+        tracker.update([sign], 2)
+        cached = tracker.cached_reading([0, 0, 100, 40])
+        self.assertTrue(cached["cached"])
+        self.assertFalse(cached["format_valid"])
+
+    def test_reader_reuses_text_proposals_between_refreshes(self):
+        class FakeOCR:
+            calls = 0
+            def propose(self, image):
+                FakeOCR.calls += 1
+                return [((0, 0, 10, 5), 0.9)]
+            def recognize(self, crop):
+                return {"plate_text": "12가3456", "raw_text": "12가3456", "format_valid": True, "ocr_confidence": 0.9}
+        class FakeDetector:
+            def __call__(self, image, extra):
+                from detector import Detection
+                return [Detection(tuple(extra[0][0]), 0.9, image[0:5, 0:10])]
+        reader = HybridPlateReader(FakeDetector(), FakeOCR(), proposal_every=3)
+        image = np.zeros((20, 20, 3), dtype=np.uint8)
+        for _ in range(7):
+            reader(image)
+        self.assertEqual(FakeOCR.calls, 3)  # cycle 0, 3, 6
+        reused = reader(image, reuse=lambda bbox: {"plate_text": "cached", "format_valid": True})
+        self.assertEqual(reused[0]["plate_text"], "cached")
+
+    def test_skipped_zero_confidence_candidates_are_hidden(self):
+        from visualization import is_displayable
+        self.assertFalse(is_displayable({"display_text": "", "plate_text": "", "ocr_confidence": 0.0}))
+        self.assertTrue(is_displayable({"display_text": "", "plate_text": "5273108", "ocr_confidence": 0.9}))
+        self.assertTrue(is_displayable({"display_text": "52가3108", "ocr_confidence": 0.0}))
+
+    def test_region_sharpness_prefers_sharp_image(self):
+        sharp = np.zeros((100, 100, 3), dtype=np.uint8)
+        sharp[:, ::4] = 255
+        blurred = cv2.GaussianBlur(sharp, (0, 0), 3)
+        regions = [(10, 10, 90, 90)]
+        self.assertGreater(region_sharpness(sharp, regions), region_sharpness(blurred, regions))
 
 
 if __name__ == "__main__":

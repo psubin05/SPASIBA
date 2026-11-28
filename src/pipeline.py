@@ -7,14 +7,23 @@ from paddle_ocr import SubinPaddleOCR
 
 
 class HybridPlateReader:
-    def __init__(self, detector: PlateDetector, ocr: SubinPaddleOCR):
+    def __init__(self, detector: PlateDetector, ocr: SubinPaddleOCR, proposal_every: int = 1):
         self.detector, self.ocr = detector, ocr
+        # 글자 영역 검출(번호판 후보)은 가장 무거운 단계라, 차가 거의 움직이지 않는 주차장에서는
+        # proposal_every번에 한 번만 새로 돌리고 그 사이에는 직전 후보 위치를 재사용한다.
+        self.proposal_every = max(1, proposal_every)
+        self._cycle = 0
+        self._proposals = []
 
-    def __call__(self, image):
+    def __call__(self, image, reuse=None):
+        """reuse(bbox) -> 재사용할 OCR 결과 또는 None (예: Tracker.cached_reading)."""
+        if self._cycle % self.proposal_every == 0:
+            self._proposals = self.ocr.propose(image)
+        self._cycle += 1
         results = []
-        for detection in self.detector(image, self.ocr.propose(image)):
+        for detection in self.detector(image, self._proposals):
             started = time.perf_counter()
-            reading = self.ocr.recognize(detection.crop)
+            reading = (reuse(detection.bbox) if reuse else None) or self.ocr.recognize(detection.crop)
             results.append({
                 **reading,
                 "bbox": list(detection.bbox),
