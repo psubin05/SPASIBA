@@ -10,13 +10,19 @@ REGIONS = (
 )
 USE_CHARS = "가거고구나너노누다더도두라러로루마머모무바배버보부사서소수아어오우자저조주지하허호"
 FULLWIDTH_DIGITS = str.maketrans("０１２３４５６７８９", "0123456789")
+REGION_PATTERN = "|".join(REGIONS)
 PLATE_PATTERN = re.compile(
-    rf"(?:(?:{'|'.join(REGIONS)}))?\d{{2,3}}[{re.escape(USE_CHARS)}]\d{{4}}"
+    rf"(?:(?:{REGION_PATTERN})\d{{1,3}}|\d{{2,3}})[{re.escape(USE_CHARS)}]\d{{4}}"
+)
+REGIONAL_OCR_ZERO = re.compile(
+    rf"((?:{REGION_PATTERN})[\s·-]*)[Oo]"
+    rf"(?=[\s·-]*[{re.escape(USE_CHARS)}][\s·-]*[0-9]{{4}}(?![0-9]))"
 )
 
 
 def normalize(value: str) -> str:
     text = unicodedata.normalize("NFC", value or "").translate(FULLWIDTH_DIGITS)
+    text = REGIONAL_OCR_ZERO.sub(r"\g<1>0", text)
     return re.sub(r"[^0-9가-힣]", "", text)
 
 

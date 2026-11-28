@@ -15,6 +15,16 @@ class CoreTests(unittest.TestCase):
     def test_extracts_plate_from_noise(self):
         self.assertEqual(extract_plate("logo 서울80 바1234 xyz"), ("서울80바1234", True))
 
+    def test_accepts_single_digit_prefix_with_region(self):
+        self.assertEqual(extract_plate("서울 0 가 1840"), ("서울0가1840", True))
+        self.assertEqual(extract_plate("0 가 1840"), ("0가1840", False))
+        self.assertEqual(extract_plate("10가0000 / 서울 0 가 1840"), ("서울0가1840", True))
+
+    def test_corrects_ocr_o_in_single_digit_regional_prefix(self):
+        self.assertEqual(extract_plate("서울O가1840"), ("서울0가1840", True))
+        self.assertEqual(extract_plate("서울 · o 가 １８４０"), ("서울0가1840", True))
+        self.assertEqual(extract_plate("O가1840"), ("가1840", False))
+
     def test_invalid_hangul_is_not_valid(self):
         self.assertEqual(extract_plate("154런7070"), ("154런7070", False))
 
