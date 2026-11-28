@@ -193,11 +193,29 @@ docker compose -f docker-compose.prod.yml start api
 `.env.prod`에서 `SIMULATOR_ENABLED=true` → `bash deploy.sh`. 끝나면 다시 `false`.
 (켜져 있으면 누구나 화면에서 가짜 주차 관측을 넣을 수 있다.)
 
-## 지도 바꾸기 (데모 모형 크기 지도가 나오면)
+## 지도 바꾸기 (수빈의 모형 실측 지도로) 🖥️
 
-`SEED_SAMPLE_MAP`은 **빈 DB에만** 지도를 넣는다. 새 지도로 바꾸는 방법은 그때 정한다
-(입·출차 기록과 칸 배정이 지도 칸을 참조하므로 순서가 필요함). 시연 전이라 데이터를 버려도 되면
-`docker compose -f docker-compose.prod.yml down -v`로 DB까지 지운 뒤 `MAP_FILE`을 바꾸고 `deploy.sh`.
+`SEED_SAMPLE_MAP`은 **빈 DB에만** 지도를 넣는다. 입·출차 기록과 칸 배정이 지도 칸을 참조하므로,
+지도를 바꾸려면 DB를 비우고 다시 채운다. **입·출차 기록이 모두 지워진다.** 먼저 백업한다.
+
+```bash
+cd /home/azureuser/SPASIBA && git pull
+bash /home/azureuser/SPASIBA/server/deploy/backup_db.sh
+cd /home/azureuser/SPASIBA/server/deploy
+sed -i 's#^MAP_FILE=.*#MAP_FILE=map/b2_layout_model.json#' .env.prod
+docker compose -f docker-compose.prod.yml down -v
+bash /home/azureuser/SPASIBA/server/deploy/deploy.sh
+```
+
+확인: `https://spasiba-crunch.koreacentral.cloudapp.azure.com/web/map?floor=B2` 에 칸이 17개.
+
+## 이용자 웹과 입구 QR 📱
+
+- 이용자 웹: `https://spasiba-crunch.koreacentral.cloudapp.azure.com/` (핸드폰 어디서나)
+- 입구 QR에 넣을 주소 (핸드폰 기본 카메라로 찍으면 웹이 열리고 출발 위치가 정해진다)
+  - `https://spasiba-crunch.koreacentral.cloudapp.azure.com/?qr=QR-B2-ENT1`
+  - `https://spasiba-crunch.koreacentral.cloudapp.azure.com/?qr=QR-B2-ENT2`
+- 웹 파일은 저장소 최상위 `web/` 에 있고, 바뀌면 위의 "업데이트"만 하면 된다.
 
 ## 문제가 생기면 🖥️
 
