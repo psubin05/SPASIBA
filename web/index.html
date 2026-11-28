@@ -1,2 +1,43 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>SPASIBA</title></head><body></body></html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>SPASIBA</title>
+<link rel="stylesheet" href="/web/assets/app.css">
+<script type="module" src="/web/assets/app.js"></script>
+</head>
+<body class="intro-on">
+<!-- ① 첫 화면: 우주 → 지구 → 주차장 -->
+<div class="screen" id="introPhone">
+  <canvas id="introCanvas"></canvas>
+  <div id="intro"><div id="introSpacer"></div></div>
+  <div class="introText" id="t1"><div class="big">SPASIBA</div><div class="sub">Smart Parking AI System<br>for Intelligent Bay Assistant<br><br>실내 주차장 길찾기 시스템</div></div>
+  <div class="introText" id="t2" style="opacity:0"><div class="big" style="font-size:34px">B2<br>주차장</div><div class="sub" id="lotSub">지하 2층 주차장</div></div>
+  <div id="scrollHint">↓ 스크롤</div>
+  <div id="skipHint" hidden>누르면 바로 넘어가요</div>
+  <button id="cta">내 차 찾으러 가기</button>
+</div>
+
+<!-- ② 주차장 화면 -->
+<div class="screen" id="app" hidden>
+  <div id="appTop"><div class="title">내 차 찾기</div><div class="where" id="where">출발 위치를 정해 주세요</div></div>
+  <div id="mapWrap"><svg id="map"></svg></div>
+  <div id="sheet">
+    <div class="row">
+      <button class="btn" id="btnQr">📷 QR 찍기</button>
+      <button class="btn" id="btnPin">📍 지도에서 찍기</button>
+    </div>
+    <form class="search" id="searchForm"><input id="plate" placeholder="차량번호 예) 12가3456" autocomplete="off" enterkeyhint="search"><button id="btnSearch">찾기</button></form>
+    <div id="result"></div>
+  </div>
+</div>
+
+<div id="qrModal">
+  <div class="frame"><video id="qrVideo" playsinline muted></video></div>
+  <div id="qrMsg">입구의 QR을 화면에 맞춰 주세요</div>
+  <button id="qrClose">닫기</button>
+</div>
+</body>
+</html>
