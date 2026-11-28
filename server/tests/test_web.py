@@ -54,3 +54,15 @@ def test_web_map_real_layout_and_qr(web_client):
 
 def test_web_map_missing_floor_404(web_client):
     assert web_client.get('/web/map', params={'floor': 'B7'}).status_code == 404
+
+
+def test_web_logic_node_tests():
+    """web/logic.js 계산 테스트 (node 가 없으면 건너뜀)."""
+    import shutil, subprocess
+    from pathlib import Path
+    node = shutil.which('node')
+    if not node:
+        pytest.skip('node 없음')
+    repo = Path(__file__).resolve().parents[2]
+    result = subprocess.run([node, '--test', 'web/tests'], cwd=repo, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout[-2000:]
