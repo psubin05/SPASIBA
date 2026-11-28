@@ -6,11 +6,11 @@ cd "$(dirname "$0")"
 for f in .env .env.prod mosquitto/passwd; do
   [[ -f "$f" ]] || { echo "$f 가 없어요. deploy/README.md 순서를 확인하세요."; exit 1; }
 done
-if grep -nE 'CHANGE|FILLED_BY|ADMIN_USER|ADMIN_PASSWORD|DB_SERVER' .env .env.prod; then
-  echo "위 줄의 예시 값을 실제 값으로 바꾼 뒤 다시 실행하세요."; exit 1
+if grep -nE 'CHANGE|FILLED_BY' .env .env.prod; then
+  echo "위 줄의 값이 아직 예시 그대로예요. DOMAIN·ACME_EMAIL을 채우고 make_secrets.sh를 실행했는지 확인하세요."; exit 1
 fi
 dc() { docker compose -f docker-compose.prod.yml "$@"; }
-dc up -d --build caddy api
+dc up -d --build db caddy api   # api는 db가 준비된 뒤 시작
 echo "HTTPS 인증서를 기다리는 중 (최대 3분)…"
 for _ in $(seq 1 36); do
   if bash sync_certs.sh >/dev/null 2>&1; then break; fi

@@ -5,7 +5,7 @@
 #   bash make_mqtt_accounts.sh --force  # 비밀번호를 모두 새로 (Pi 설정도 다시 해야 함)
 set -euo pipefail
 cd "$(dirname "$0")"
-[[ -f .env.prod ]] || { echo ".env.prod가 없어요. env.prod.example을 복사해서 먼저 채우세요."; exit 1; }
+[[ -f .env.prod ]] || { echo ".env.prod가 없어요. README 5단계대로 env.prod.example을 복사하세요."; exit 1; }
 if [[ -f mosquitto/passwd && "${1:-}" != "--force" ]]; then
   echo "이미 계정이 있어요 (mosquitto/passwd). 새로 만들려면 --force"; exit 1
 fi

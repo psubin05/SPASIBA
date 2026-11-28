@@ -3,7 +3,7 @@
 #   bash server/deploy/setup_vm.sh
 set -euo pipefail
 sudo apt-get update
-sudo apt-get install -y docker.io docker-compose-v2 git openssl curl postgresql-client
+sudo apt-get install -y docker.io docker-compose-v2 git openssl curl
 sudo usermod -aG docker "$USER"
 # B1s는 메모리 1GB라 이미지 빌드 중 멈추지 않도록 스왑을 둔다
 if ! swapon --show | grep -q /swapfile; then

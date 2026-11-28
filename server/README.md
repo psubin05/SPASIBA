@@ -164,20 +164,21 @@ Pi 대신 인터페이스 v0.4 2장 형식으로 MQTT 메시지를 보내는 도
 
 시나리오 형식과 기대값(`expect`)은 `tools/scenarios/*.json`을 보세요. `tests/test_integration.py`가 9개 모두를 브로커 없이 서버 처리까지 돌려 `expect`를 확인합니다.
 
-## 클라우드 배포 (결정: Azure for Students, 2026-11-12)
+## 클라우드 배포 (Azure for Students)
 
-> **배포 방법은 [`deploy/README.md`](deploy/README.md)** (VM B1s + Azure PostgreSQL, Caddy HTTPS, Mosquitto 8883 TLS). 운영용 설정·스크립트는 `deploy/`에 있다.
+> **배포 방법은 [`deploy/README.md`](deploy/README.md)**. 운영용 설정·스크립트는 `deploy/`에 있다.
 
-| 명세서 7장 | Azure 리소스 (학생 무료 범위) |
+| 명세서 7장 | 실제 배포 (2026-11-28) |
 |---|---|
-| VM 1대 (Mosquitto + API 컨테이너) | Virtual Machine **B1s** (Ubuntu, 월 750시간 무료) |
-| 관리형 PostgreSQL | Azure Database for PostgreSQL Flexible Server **B1MS**, 32GB (월 750시간 무료) |
+| VM 1대 (Mosquitto + API 컨테이너) | VM `spasiba-vm` **Standard_B2ts_v2** (Ubuntu 24.04, Korea Central). 학생 구독은 이 지역에서 B1s·B2ats_v2 불가 |
+| 관리형 PostgreSQL | **VM 안 PostgreSQL 16 컨테이너**로 대체. 학생 구독은 Korea Central에서 B1ms(`SkuNotAvailable`) 불가 |
+| HTTPS / MQTT TLS | Caddy(Let's Encrypt 자동) / Mosquitto 8883, 주소 `spasiba-crunch.koreacentral.cloudapp.azure.com` |
 
-- 배포할 때는 `db` 서비스를 빼고 `DATABASE_URL`을 Azure PostgreSQL 주소로 바꾼다 (`?sslmode=require`).
-- 열 포트: 8883(MQTT TLS), 443(HTTPS). 22(SSH)는 우리 IP만 허용.
-- B1s는 메모리 1GB라 스왑 파일(1~2GB)을 만든다.
-- 가입 직후 **예산 알림**을 걸고, 시연이 끝나면 VM·DB·공인 IP를 **삭제**한다.
-- 팀원은 리소스 그룹에 **기여자(Contributor)** 권한으로 초대해 같이 쓴다. 계정 비밀번호·키는 공유하지 않는다.
+- 열린 포트: 443·80(HTTPS·인증서), 8883(MQTT TLS), 22(SSH, 허용한 IP만). DB·API·내부 MQTT는 밖에 열지 않는다.
+- 메모리 1GiB라 스왑 2GB를 켜고 PostgreSQL 메모리 설정을 줄였다.
+- DB는 VM 디스크에 있으므로 시연 전후로 `deploy/backup_db.sh`로 백업한다.
+- 예상 비용: VM 약 $9.5 + 공용 IP 약 $3.6 = 월 약 $13 (크레딧). 시연이 끝나면 리소스 그룹 `rg-spasiba`를 삭제한다.
+- SSH 관리자는 각자 키를 만들어 공개 키를 등록한다 (`deploy/README.md` "SSH 관리자 추가"). 키 파일은 공유하지 않는다.
 
 ## 작업 규칙
 

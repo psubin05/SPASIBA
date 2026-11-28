@@ -10,3 +10,4 @@ deploy/.env.prod
 deploy/certs/
 deploy/mosquitto/passwd
 deploy/mqtt_passwords.txt
+deploy/backups/
