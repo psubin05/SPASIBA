@@ -25,6 +25,8 @@ def main():
     parser.add_argument("--det-size", type=int, default=960, choices=(640, 960, 1280))
     parser.add_argument("--det-conf", type=float, default=0.25)
     parser.add_argument("--tile-detect", action="store_true", help="겹치는 2x2 타일로 먼 번호판 재검출")
+    parser.add_argument("--text-proposals", action="store_true", help="PP-OCR 글자 영역 검출로 plate_v3가 놓친 번호판 후보 추가 (느려짐)")
+    parser.add_argument("--focus", type=int, help="수동 초점값 (C920은 0~250, 자동초점 끔). 미지정 시 자동초점")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--ocr-device", default="cpu")
     parser.add_argument("--robust", action="store_true")
@@ -39,7 +41,7 @@ def main():
 
     print("plate_v3와 PaddleOCR 모델을 불러오는 중입니다...")
     # PaddleOCR must initialize before torch (YOLO) loads; the reverse order segfaults on Raspberry Pi.
-    ocr = SubinPaddleOCR(args.ocr_device, args.robust)
+    ocr = SubinPaddleOCR(args.ocr_device, args.robust, text_proposals=args.text_proposals)
     reader = HybridPlateReader(
         PlateDetector(confidence=args.det_conf, image_size=args.det_size, device=args.device, tiled=args.tile_detect),
         ocr,
@@ -51,6 +53,10 @@ def main():
     capture.set(cv2.CAP_PROP_FRAME_WIDTH, args.width)
     capture.set(cv2.CAP_PROP_FRAME_HEIGHT, args.height)
     capture.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+    if args.focus is not None:
+        # 자동초점이 바닥(가까운 곳)에 맞춰져 번호판이 흐려지는 경우가 있어 수동 초점을 허용한다.
+        capture.set(cv2.CAP_PROP_AUTOFOCUS, 0)
+        capture.set(cv2.CAP_PROP_FOCUS, args.focus)
     if not capture.isOpened():
         raise SystemExit(f"카메라 {args.camera}을 열 수 없습니다. --camera 1도 확인하세요.")
     actual_width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))

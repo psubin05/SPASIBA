@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--det-size", type=int, default=960, choices=(640, 960, 1280))
     parser.add_argument("--det-conf", type=float, default=0.25)
     parser.add_argument("--tile-detect", action="store_true")
+    parser.add_argument("--text-proposals", action="store_true", help="PP-OCR 글자 영역 검출로 plate_v3가 놓친 번호판 후보 추가 (느려짐)")
     parser.add_argument("--device", default="cpu", help="YOLO device")
     parser.add_argument("--ocr-device", default="cpu", help="PaddleOCR device")
     parser.add_argument("--robust", action="store_true", help="그림자/빛번짐 전처리 후보 비교")
@@ -31,7 +32,7 @@ def main():
         raise SystemExit(f"이미지를 읽을 수 없습니다: {args.image}")
     output = Path(args.output); output.mkdir(parents=True, exist_ok=True)
     # PaddleOCR must initialize before torch (YOLO) loads; the reverse order segfaults on Raspberry Pi.
-    ocr = SubinPaddleOCR(args.ocr_device, args.robust)
+    ocr = SubinPaddleOCR(args.ocr_device, args.robust, text_proposals=args.text_proposals)
     reader = HybridPlateReader(
         PlateDetector(args.detector_model, args.det_conf, args.det_size, args.device, tiled=args.tile_detect),
         ocr,

@@ -12,7 +12,7 @@ class HybridPlateReader:
 
     def __call__(self, image):
         results = []
-        for detection in self.detector(image):
+        for detection in self.detector(image, self.ocr.propose(image)):
             started = time.perf_counter()
             reading = self.ocr.recognize(detection.crop)
             results.append({

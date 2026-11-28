@@ -74,7 +74,16 @@ class PlateDetector:
                 kept.append(candidate)
         return kept
 
-    def __call__(self, image: np.ndarray) -> list[Detection]:
+    @staticmethod
+    def _overlap_smaller(a, b):
+        x1, y1, x2, y2 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+        intersection = max(0, x2 - x1) * max(0, y2 - y1)
+        smaller = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+        return intersection / smaller if smaller > 0 else 0.0
+
+    def __call__(self, image: np.ndarray, extra_boxes=()) -> list[Detection]:
+        """extra_boxes: already padded (bbox, score) proposals, e.g. from the OCR text detector.
+        They are used only where plate_v3 found nothing, since plate_v3 boxes frame the plate better."""
         if image is None or not image.size:
             return []
         height, width = image.shape[:2]
@@ -84,6 +93,12 @@ class PlateDetector:
                 boxes.extend(self._predict_boxes(image[ty1:ty2, tx1:tx2], tx1, ty1))
         boxes = self._nms(boxes)
         output = []
+        for coords, confidence in extra_boxes:
+            if all(self._overlap_smaller(coords, kept) < 0.5 for kept, _ in boxes):
+                x1, y1, x2, y2 = (int(v) for v in coords)
+                crop = image[y1:y2, x1:x2].copy()
+                if crop.size:
+                    output.append(Detection((x1, y1, x2, y2), float(confidence), crop))
         for coords, confidence in boxes:
             x1, y1, x2, y2 = coords
             ratio = (x2 - x1) / max(y2 - y1, 1)

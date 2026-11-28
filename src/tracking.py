@@ -19,6 +19,13 @@ def center_distance_ratio(a, b):
     return ((ax - bx) ** 2 + (ay - by) ** 2) ** 0.5 / scale
 
 
+def hangul_misread_of(observed: str, stable: str) -> bool:
+    """True when an invalid reading is a partial read of the stable plate: same last four digits,
+    with the small hangul/prefix dropped or misread (e.g. '5273108' for '52가3108', '2108746' for
+    '21어8746', '1840' for '서울0가1840'). Such readings say nothing about a different car."""
+    return len(observed) >= 4 and observed[-4:] == stable[-4:] and len(observed) <= len(stable) + 1
+
+
 @dataclass
 class Track:
     track_id: int
@@ -36,7 +43,7 @@ class Track:
         stable_text = self._current_consensus_text()
         observed = result["plate_text"] if result["format_valid"] else re.sub(r"[^0-9가-힣]", "", result.get("raw_text", ""))
         if stable_text and observed:
-            if observed == stable_text:
+            if observed == stable_text or (not result["format_valid"] and hangul_misread_of(observed, stable_text)):
                 self.mismatch_streak = 0
             else:
                 self.mismatch_streak += 1

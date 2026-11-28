@@ -26,6 +26,7 @@ def parse_args():
     parser.add_argument("--det-conf", type=float, default=0.25)
     parser.add_argument("--detector-model", help="plate_v3.pt 경로; 기본값은 기존 soogguang 상대 경로")
     parser.add_argument("--tile-detect", action="store_true")
+    parser.add_argument("--text-proposals", action="store_true", help="PP-OCR 글자 영역 검출로 plate_v3가 놓친 번호판 후보 추가 (느려짐)")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--ocr-device", default="cpu")
     parser.add_argument("--robust", action="store_true")
@@ -71,7 +72,7 @@ def main():
     args = parse_args()
     print("plate_v3와 PaddleOCR 모델을 불러오는 중입니다...")
     # PaddleOCR must initialize before torch (YOLO) loads; the reverse order segfaults on Raspberry Pi.
-    ocr = SubinPaddleOCR(args.ocr_device, args.robust)
+    ocr = SubinPaddleOCR(args.ocr_device, args.robust, text_proposals=args.text_proposals)
     reader = HybridPlateReader(
         PlateDetector(model_path=args.detector_model, confidence=args.det_conf, image_size=args.det_size,
                       device=args.device, tiled=args.tile_detect),
