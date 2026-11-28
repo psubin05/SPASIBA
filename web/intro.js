@@ -61,7 +61,7 @@ export function createIntro(canvas, phone) {
     const s = base * (1 + (1 - q) * 6); const ox = W / 2 - (b.x + b.width / 2) * s, oy = H * 0.42 - (b.y + b.depth / 2) * s;
     cx.globalAlpha = Math.min(1, q * 1.6); cx.strokeStyle = '#1f3a28'; cx.lineWidth = 1;
     cx.strokeRect(ox + b.x * s, oy + b.y * s, b.width * s, b.depth * s);
-    for (const sl of map.slots) { cx.beginPath(); sl.polygon.forEach(([x, y], i) => i ? cx.lineTo(ox + x * s, oy + y * s) : cx.moveTo(ox + x * s, oy + y * s)); cx.closePath(); cx.stroke(); }
+    for (const sl of map.slots) { if (!sl.polygon || !sl.polygon.length) continue; cx.beginPath(); sl.polygon.forEach(([x, y], i) => i ? cx.lineTo(ox + x * s, oy + y * s) : cx.moveTo(ox + x * s, oy + y * s)); cx.closePath(); cx.stroke(); }
     cx.globalAlpha = 1;
   }
 

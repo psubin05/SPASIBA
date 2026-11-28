@@ -45,7 +45,7 @@ export function nearestNode(map, x, y) {
 function board(map) {
   const b = map.layout && map.layout.board;
   if (b && b.width && b.depth) return { x: b.x || 0, y: b.y || 0, width: b.width, depth: b.depth };
-  const pts = map.slots.flatMap(s => s.polygon).concat(map.nodes.map(n => [n.x, n.y]));
+  const pts = map.slots.flatMap(s => s.polygon || []).concat(map.nodes.map(n => [n.x, n.y]));
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   const x = Math.min(...xs), y = Math.min(...ys);
   return { x, y, width: Math.max(...xs) - x, depth: Math.max(...ys) - y };
@@ -81,4 +81,20 @@ export function dogPose(points, t, speed = 4, pause = 1.2) {
     d -= seg[i]; x = points[i + 1].x; y = points[i + 1].y;
   }
   return { x, y, dx, dy, running: tt < total / speed };
+}
+
+// 결과 카드 줄들. 화면에는 textContent 로만 넣는다 (태그 없음)
+// message: 문자열 또는 문자열 배열, walk: walkText() 결과
+export function resultLines({ found = null, place = '', message = null, walk = null } = {}) {
+  const lines = [];
+  if (found) { lines.push({ text: found.name, big: true }); if (place) lines.push({ text: place }); }
+  if (message) for (const m of [].concat(message)) lines.push({ text: m });
+  else if (found && walk) { lines.push({ text: `걸어서 ${walk.meters}m` }); lines.push({ text: `약 ${walk.minutes}분` }); }
+  return lines;
+}
+
+// 겹친 요청 중 마지막 것만 쓰기
+export function createSeq() {
+  let n = 0;
+  return { next: () => ++n, isCurrent: t => t === n };
 }

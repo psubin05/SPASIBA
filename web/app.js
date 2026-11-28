@@ -1,5 +1,5 @@
 // SPASIBA 이용자 웹: 인트로, 주차장 지도, QR과 핀 출발, 차량 검색, 경로 위를 달리는 시바견
-import { buildGraph, shortestPath, nearestNode, pickRotation, walkText, dogPose, mapBoard } from './logic.js';
+import { buildGraph, shortestPath, nearestNode, pickRotation, walkText, dogPose, mapBoard, resultLines, createSeq } from './logic.js';
 import { createIntro, DOG } from './intro.js';
 
 const $ = id => document.getElementById(id);
@@ -66,7 +66,13 @@ function drawMap() {
     else for (let x = c.x + .15; x < c.x + c.width - .1; x += .45) el('rect', { x, y: c.y, width: .22, height: c.depth, fill: css('--bg') }, g);
   }
   for (const sl of map.slots) {
-    const p = sl.polygon, isFound = found && found.slot_id === sl.slot_id;
+    const isFound = found && found.slot_id === sl.slot_id;
+    if (!sl.polygon || !sl.polygon.length) {
+      const n = graph.nodes[sl.node_id];
+      if (n) el('circle', { cx: n.x, cy: n.y, r: .6, fill: isFound ? css('--accent') : css('--slot'), stroke: css('--fg'), 'stroke-width': .06 }, g);
+      continue;
+    }
+    const p = sl.polygon;
     el('polygon', { points: p.map(v => v.join(' ')).join(' '), fill: isFound ? css('--accent') : css('--slot'), stroke: css('--fg'), 'stroke-width': .06, opacity: isFound ? 1 : .95 }, g);
     const xs = p.map(v => v[0]), ys = p.map(v => v[1]);
     const cxp = (Math.min(...xs) + Math.max(...xs)) / 2, cyp = (Math.min(...ys) + Math.max(...ys)) / 2;
@@ -120,20 +126,23 @@ async function setQrOrigin(id) {
 $('btnPin').onclick = () => setPin(!pinMode);
 
 /* ---------- QR 찍기 ---------- */
-let qrStream = null;
+let qrStream = null, qrOpen = false;
 function closeQr() {
-  $('qrModal').classList.remove('open');
+  qrOpen = false; $('qrModal').classList.remove('open');
   if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
 }
 function qrIdFrom(text) {
   try { return new URL(text, location.href).searchParams.get('qr') || text.trim(); } catch { return text.trim(); }
 }
 $('btnQr').onclick = async () => {
-  $('qrModal').classList.add('open'); $('qrVideo').hidden = true;
+  if (qrOpen) return;
+  qrOpen = true; $('qrModal').classList.add('open'); $('qrVideo').hidden = true;
   if (!('BarcodeDetector' in window) || !navigator.mediaDevices) { $('qrMsg').textContent = '핸드폰 카메라로 입구 QR을 찍어 주세요'; return; }
   $('qrMsg').textContent = '입구의 QR을 화면에 맞춰 주세요';
   try {
-    qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    if (!qrOpen) { stream.getTracks().forEach(t => t.stop()); return; }   // 기다리는 사이 닫힘
+    qrStream = stream;
     const video = $('qrVideo'); video.srcObject = qrStream; video.hidden = false; await video.play();
     const detector = new BarcodeDetector({ formats: ['qr_code'] });
     const scan = async () => {
@@ -148,23 +157,26 @@ $('btnQr').onclick = async () => {
   }
 };
 $('qrClose').onclick = closeQr;
+window.addEventListener('pagehide', closeQr);
+document.addEventListener('visibilitychange', () => { if (document.hidden) closeQr(); });
 
 /* ---------- 차량 검색과 경로 ---------- */
 function showResult(message) {
-  const box = $('result');
-  if (!found) { box.textContent = message || ''; return; }
-  let html = `<b>${found.name}</b><br>${floorText(map.floor)} ${zoneText(found.zone_id)}<br>`;
-  if (message) html += message;
-  else if (route) { const w = walkText(route.dist); html += `걸어서 <b style="font-size:15px">${w.meters}m</b><br>약 ${w.minutes}분`; }
-  box.innerHTML = html;
+  const box = $('result'); box.textContent = '';
+  const lines = resultLines({ found, place: found ? `${floorText(map.floor)} ${zoneText(found.zone_id)}` : '',
+                              message, walk: route ? walkText(route.dist) : null });
+  for (const l of lines) { const d = document.createElement(l.big ? 'b' : 'div'); d.textContent = l.text; box.append(d); }
 }
+const routeSeq = createSeq(), searchSeq = createSeq();
 async function updateRoute() {
+  const seq = routeSeq.next();
   route = null; let message = '';
   if (found && !origin) message = '출발 위치를 먼저 정해 주세요';
   else if (found && origin) {
     if (origin.kind === 'qr') {
       const r = await getJson(`/route?from=${encodeURIComponent(origin.id)}&to=${encodeURIComponent(found.slot_id)}`).catch(() => null);
-      if (r && r.ok) route = { nodes: r.body.path.map(p => p.node), dist: r.body.distance_m };
+      if (!routeSeq.isCurrent(seq)) return;
+      if (r && r.ok && r.body) route = { nodes: r.body.path.map(p => p.node), dist: r.body.distance_m };
     } else {
       const r = shortestPath(graph, origin.node, found.node_id);
       if (r) route = { nodes: r.path, dist: r.dist };
@@ -177,15 +189,16 @@ $('searchForm').onsubmit = async ev => {
   ev.preventDefault();
   const plate = $('plate').value.replace(/\s/g, '');
   $('plate').blur();
-  found = null; route = null;
+  const seq = searchSeq.next(); routeSeq.next(); found = null; route = null;
   if (!plate) { drawMap(); showResult('차량번호를 넣어 주세요'); return; }
   const r = await getJson(`/vehicles/${encodeURIComponent(plate)}/last-location`).catch(() => null);
+  if (!searchSeq.isCurrent(seq)) return;
   if (!r) { drawMap(); showResult('서버에 연결하지 못했어요'); return; }
   if (r.status === 404) { drawMap(); showResult('아직 주차 위치를 찾지 못했어요'); return; }
   if (!r.ok) { drawMap(); showResult('차량번호를 다시 확인해 주세요'); return; }
   if (r.body.status !== 'CONFIRMED') {
     drawMap();
-    showResult(r.body.zone_id ? `주차 위치를 확인하고 있어요<br>${zoneText(r.body.zone_id)} 근처에 있어요` : '주차 위치를 확인하고 있어요');
+    showResult(r.body.zone_id ? ['주차 위치를 확인하고 있어요', `${zoneText(r.body.zone_id)} 근처에 있어요`] : '주차 위치를 확인하고 있어요');
     return;
   }
   found = map.slots.find(s => s.slot_id === r.body.slot_id) || null;
