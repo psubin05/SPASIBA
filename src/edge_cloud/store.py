@@ -21,6 +21,8 @@ class Store:
             CREATE TABLE IF NOT EXISTS slots (
                 slot_id TEXT PRIMARY KEY, plate TEXT,
                 occupancy TEXT NOT NULL DEFAULT 'UNKNOWN');
+            CREATE TABLE IF NOT EXISTS plate_location (
+                plate TEXT PRIMARY KEY, slot_id TEXT NOT NULL UNIQUE);
         ''')
 
     def occupancy(self, slot):
@@ -35,19 +37,27 @@ class Store:
             self.db.execute('''INSERT INTO slots(slot_id, occupancy) VALUES (?,?)
                 ON CONFLICT(slot_id) DO UPDATE SET occupancy=excluded.occupancy,
                 plate=CASE WHEN excluded.occupancy='EMPTY' THEN NULL ELSE slots.plate END''', (slot, state.value))
+            if state == Occupancy.EMPTY:
+                self.db.execute('DELETE FROM plate_location WHERE slot_id=?', (slot,))
 
     def enqueue(self, event):
         with self.lock, self.db:
-            row = self.db.execute("SELECT plate FROM slots WHERE slot_id=?", (event['slot_id'],)).fetchone()
-            if row and row[0] == event['plate_number']:
+            plate, slot = event['plate_number'], event['slot_id']
+            row = self.db.execute('SELECT slot_id FROM plate_location WHERE plate=?', (plate,)).fetchone()
+            if row and row[0] == slot:
                 return False
             if self.count() >= self.max_pending:
                 raise RuntimeError("outbox full; event deferred, dedup state unchanged")
             self.db.execute("INSERT INTO outbox(event_id,payload) VALUES (?,?)",
                             (event['event_id'], json.dumps(event, ensure_ascii=False)))
+            # A plate can occupy only one current slot. Moving back to a previously
+            # visited slot must produce a new event, even if legacy slot memory remains.
+            self.db.execute('DELETE FROM plate_location WHERE plate=? OR slot_id=?', (plate, slot))
+            self.db.execute('INSERT INTO plate_location(plate,slot_id) VALUES (?,?)', (plate, slot))
+            self.db.execute('UPDATE slots SET plate=NULL WHERE plate=? AND slot_id<>?', (plate, slot))
             self.db.execute('''INSERT INTO slots(slot_id,plate) VALUES (?,?)
                 ON CONFLICT(slot_id) DO UPDATE SET plate=excluded.plate''',
-                            (event['slot_id'], event['plate_number']))
+                            (slot, plate))
             return True
 
     def peek(self):

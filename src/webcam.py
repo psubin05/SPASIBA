@@ -180,6 +180,7 @@ def main():
     parser.add_argument("--camera", type=int, default=0)
     parser.add_argument("--width", type=int, default=1920)
     parser.add_argument("--height", type=int, default=1080)
+    parser.add_argument("--camera-fps", type=int, default=0, help="카메라 캡처 FPS (0이면 카메라 기본값)")
     parser.add_argument("--fourcc", default="MJPG", help="웹캠 포맷; 1080p는 보통 MJPG 필요")
     parser.add_argument("--process-every", type=int, default=5,
                         help="인식 프로세스가 비었을 때 최소 N프레임 간격으로 최신 프레임을 넘김")
@@ -216,6 +217,8 @@ def main():
         capture.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*args.fourcc))
     capture.set(cv2.CAP_PROP_FRAME_WIDTH, args.width)
     capture.set(cv2.CAP_PROP_FRAME_HEIGHT, args.height)
+    if args.camera_fps > 0:
+        capture.set(cv2.CAP_PROP_FPS, args.camera_fps)
     capture.set(cv2.CAP_PROP_BUFFERSIZE, 1)
     if not capture.isOpened():
         raise SystemExit(f"카메라 {args.camera}을 열 수 없습니다. --camera 1도 확인하세요.")
@@ -235,10 +238,12 @@ def main():
         capture.set(cv2.CAP_PROP_FOCUS, args.focus)
     actual_width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
     actual_height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    print(f"카메라 실제 해상도: {actual_width}x{actual_height} (요청 {args.width}x{args.height})")
+    actual_fps = capture.get(cv2.CAP_PROP_FPS)
+    print(f"카메라 실제 해상도: {actual_width}x{actual_height} (요청 {args.width}x{args.height}), FPS: {actual_fps:.1f}")
     scale = min(1.0, args.display_width / actual_width) if args.display_width > 0 and actual_width else 1.0
 
     results, edge_view, cycle, cycle_seconds = [], None, 0, 0.0
+    window_positioned = False
     frame_index, last_sent = 0, -args.process_every
     fps, fps_frames, fps_started = 0.0, 0, time.perf_counter()
     print("번호판을 보여주세요. q/ESC 종료, s 화면 저장")
@@ -273,6 +278,9 @@ def main():
                 cv2.putText(shown, status, (10, shown.shape[0] - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4)
                 cv2.putText(shown, status, (10, shown.shape[0] - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
                 cv2.imshow("SPASIBA hybrid: plate_v3 + Subin PaddleOCR", shown)
+                if not window_positioned:
+                    cv2.moveWindow("SPASIBA hybrid: plate_v3 + Subin PaddleOCR", 40, 50)
+                    window_positioned = True
                 key = cv2.waitKey(1) & 0xFF
                 if key in (27, ord("q")):
                     break
