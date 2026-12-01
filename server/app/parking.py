@@ -506,3 +506,45 @@ def _event_superseded(db: Session, event: ParkingEvent) -> bool:
                                                         ParkingEvent.plate_norm != event.plate_norm,
                                                         ParkingEvent.recognized_at > event.recognized_at)).first()
     return later_other is not None
+
+
+# ---- 지도 표시용 점유 칸 (번호 없음) · 관리자 현황 (번호 포함) ----
+def occupancy(db: Session) -> list[dict]:
+    """지금 차가 확정된 칸. 이용자 웹은 번호판을 받지 않는다."""
+    rows = db.scalars(select(SlotAssignment).where(SlotAssignment.ended_at.is_(None))
+                      .order_by(SlotAssignment.slot_id))
+    return [{"slot_id": a.slot_id} for a in rows]
+
+
+def admin_overview(db: Session, cfg: Settings, exits_limit: int = 10) -> dict:
+    """관리자 화면 한 번에: 주차 중 · 입차만 · 매칭 보류 · 관리자 확인 · 최근 출차."""
+    parked, waiting = [], []
+    for s in db.scalars(select(EntrySession).where(EntrySession.state == "ACTIVE")
+                        .order_by(EntrySession.entered_at.desc())):
+        a = _open_by_session(db, s.session_id)
+        item = {"session_id": str(s.session_id), "plate_number": s.plate_number,
+                "entered_at": iso(s.entered_at, cfg)}
+        if a is None:
+            waiting.append(item)
+        else:
+            parked.append({**item, "slot_id": a.slot_id, "method": a.method,
+                           "assigned_at": iso(a.assigned_at, cfg), "last_seen_at": iso(a.last_seen_at, cfg),
+                           "review_recommended": a.method == "EDIT1"})
+    parked.sort(key=lambda p: p["slot_id"])
+    pending = [{"slot_id": p.slot_id, "first_event_at": iso(p.first_event_at, cfg),
+                "read_plates": sorted({r.get("plate_norm", "") for r in p.reads})}
+               for p in db.scalars(select(MatchPending).order_by(MatchPending.first_event_at))]
+    reviews = [{"review_id": str(r.review_id), "slot_id": r.slot_id,
+                "read_plates": sorted({x.get("plate_norm", "") for x in r.read_plates}),
+                "candidates": [c.get("plate_number") for c in r.candidates],
+                "has_crop": bool(r.crop_path), "created_at": iso(r.created_at, cfg)}
+               for r in db.scalars(select(ReviewQueue).where(ReviewQueue.status == "OPEN")
+                                   .order_by(ReviewQueue.created_at))]
+    exits = []
+    for s in db.scalars(select(EntrySession).where(EntrySession.state == "EXITED")
+                        .order_by(EntrySession.exited_at.desc()).limit(exits_limit)):
+        last = db.scalars(select(SlotAssignment).where(SlotAssignment.session_id == s.session_id)
+                          .order_by(SlotAssignment.assigned_at.desc()).limit(1)).first()
+        exits.append({"plate_number": s.plate_number, "entered_at": iso(s.entered_at, cfg),
+                      "exited_at": iso(s.exited_at, cfg), "last_slot_id": last.slot_id if last else None})
+    return {"parked": parked, "waiting": waiting, "pending": pending, "reviews": reviews, "exits": exits}

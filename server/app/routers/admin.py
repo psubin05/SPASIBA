@@ -60,3 +60,9 @@ def resolve(review_id: UUID, body: ResolveInput, request: Request, db: Session =
 def auto_assignments(request: Request, db: Session = Depends(get_db)):
     return [{**item, 'method':'EDIT1', 'review_recommended':True, 'message':'자동 확정 · 검토 권장'}
             for item in P.list_auto_assignments(db, request.app.state.settings)]
+
+
+@router.get('/admin/overview')
+def overview(request: Request, db: Session = Depends(get_db)):
+    """관리자 화면(시뮬레이터)용 현황. 번호판이 들어 있어 관리자 키가 필요하다."""
+    return P.admin_overview(db, request.app.state.settings)

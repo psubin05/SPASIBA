@@ -9,6 +9,9 @@ const occupancyInputs=new Map();
 const colors=['#d09064','#e4d6a5','#4d7c81','#9aada1','#c1b3c9','#7e96b1','#d2ae79','#b47d76'];
 async function api(url,options){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);try{const response=await fetch(url,{...options,signal:controller.signal,cache:'no-store'});let data;try{data=await response.json();}catch{throw Error('서버 응답 형식을 확인할 수 없습니다. 다시 시도해주세요.');}if(!response.ok)throw Error(data.error?.message||'요청에 실패했습니다.');return data;}catch(error){if(error.name==='AbortError')throw Error('서버 응답 시간이 초과됐습니다. 연결을 확인하고 다시 시도해주세요.');throw error;}finally{clearTimeout(timeout);}}
 const post=(url,data)=>api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+const flash=new Map();let entriesKey='',polling=false;
+let adminToken='';try{adminToken=sessionStorage.getItem('spasibaAdmin')||'';}catch{}
+const plateBySlot=new Map();
 let demoEnabled=false,vehicleApiEnabled=false,sharedBackend=false,operatorBusy=false;
 function status(text,error=false){$('status').textContent=text;$('status').className=error?'error':'';}
 function project(x,y,z){
@@ -47,6 +50,7 @@ function draw(){
     const p=slot.polygon, xs=p.map(v=>v[0]),ys=p.map(v=>v[1]);
     const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,d=Math.max(...ys)-y;
     const selected=slot.slot_id===$('destination').value;
+    if(flash.has(slot.slot_id))plane(x-.18,y-.18,w+.36,d+.36,.025,'#3ccf7f');
     plane(x,y,w,d,.03,selected?'#f3dbb9':'#e2e6da','#fdfbf1');
     const [main,...rest]=String(slot.name).split(' '),labelColor=selected?'#a65c21':'#4f6453';
     text(main,x+w/2,y+d*(rest.length?.42:.5),.15,labelColor,12);if(rest.length)text(rest.join(' '),x+w/2,y+d*.72,.15,labelColor,10);
@@ -56,6 +60,7 @@ function draw(){
       box(cx-w*.25,cy-d*.19,w*.5,d*.34,.44,.25,'#d3e2df');
       plane(cx-w*.2,cy-d*.10,w*.4,d*.20,.70,colors[i]);
       for(const wx of [cx-w*.33,cx+w*.23])for(const wy of [cy-d*.23,cy+d*.15])box(wx,wy,w*.10,d*.12,.04,.18,'#434c44');
+      if(plateBySlot.has(slot.slot_id))text(plateBySlot.get(slot.slot_id),cx,cy,1.15,'#14352a',12);
     }
   });
   for(const qr of qrs){const n=nodes[qr.node_id];box(n.x-.18,n.y-.18,.36,.36,0,.7,'#38755d');text('QR',n.x,n.y,.9,'#205640',13);}
@@ -119,18 +124,53 @@ $('pause').onclick=()=>{stop();$('play').textContent='이어서 재생';status('
 for(const id of ['origin','destination'])$(id).onchange=()=>{clearRoute();updateQrLink();status('선택한 위치로 경로를 계산해주세요.');};
 $('searchPlate').oninput=()=>{clearRoute();status('차량번호가 변경되었습니다. 다시 검색해주세요.');};
 function updateQrLink(){$('qrLink').href='/simulator?'+new URLSearchParams({location_id:$('origin').value});}
-async function refreshEntries(){if(!demoEnabled)return;const entries=await api('/entries?state=ACTIVE');occupied.clear();for(const entry of entries)if(entry.slot_id)occupied.add(entry.slot_id);for(const [slotId,input] of occupancyInputs)input.checked=occupied.has(slotId);$('entries').replaceChildren(...entries.map(entry=>{const li=document.createElement('li');li.textContent=entry.plate_number+' · '+(entry.slot_id||'입차 완료 / 위치 확인 중');return li;}));draw();}
+const slotName=id=>map?.slots.find(s=>s.slot_id===id)?.name||id;
+const hhmm=t=>t?new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'';
+function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+const METHOD={EXACT:'정확 일치',EDIT1:'한 글자 보정 · 검토',ADMIN:'관리자 지정'};
+function setAdminUi(){$('adminLogin').textContent=adminToken?'해제':'연결';$('adminKey').hidden=!!adminToken;}
+function renderAdmin(data){
+  $('adminBody').hidden=!data;
+  if(!data){$('adminStatus').textContent=adminToken?$('adminStatus').textContent:'관리자 키를 넣으면 차량번호와 매칭 상태가 보입니다. (지금은 차 위치만 표시)';return;}
+  $('adminStatus').textContent='연결됨 · 2초마다 갱신';
+  $('cntParked').textContent=data.parked.length+'대';
+  $('parkedRows').replaceChildren(...data.parked.map(p=>{const tr=node('tr',null,flash.has(p.slot_id)?'new':'');tr.append(node('td',slotName(p.slot_id)),node('td',p.plate_number));const td=node('td');td.append(node('span',METHOD[p.method]||p.method,'tag '+p.method));tr.append(td,node('td',hhmm(p.assigned_at)));return tr;}));
+  if(!data.parked.length)$('parkedRows').append(Object.assign(node('tr'),{innerHTML:'<td colspan="4" class="muted">주차 확정된 차가 없습니다.</td>'}));
+  $('cntWaiting').textContent=data.waiting.length+'대';
+  $('waitingList').replaceChildren(...(data.waiting.length?data.waiting.map(w=>node('li',w.plate_number+' · 입차 '+hhmm(w.entered_at))):[node('li','없음','muted')]));
+  const hold=[...data.pending.map(p=>node('li',slotName(p.slot_id)+' · 읽은 번호 '+p.read_plates.join(', ')+' · 보류 '+hhmm(p.first_event_at))),
+              ...data.reviews.map(r=>node('li',slotName(r.slot_id)+' · 관리자 확인 필요 · 읽은 번호 '+r.read_plates.join(', ')+(r.candidates.length?' · 후보 '+r.candidates.join(', '):'')+(r.has_crop?' · 사진 있음':'')))];
+  $('cntHold').textContent=hold.length+'건';
+  $('holdList').replaceChildren(...(hold.length?hold:[node('li','없음','muted')]));
+  $('exitList').replaceChildren(...(data.exits.length?data.exits.map(x=>node('li',x.plate_number+' · '+(x.last_slot_id?slotName(x.last_slot_id):'칸 미확정')+' · '+hhmm(x.entered_at)+' → '+hhmm(x.exited_at))):[node('li','없음','muted')]));
+}
+async function refreshEntries(fromPoll=false){
+  if(!demoEnabled&&!sharedBackend)return;
+  let data=null;
+  if(adminToken){try{data=await api('/admin/overview',{headers:{Authorization:'Bearer '+adminToken}});}catch(error){if(/인증/.test(error.message)){adminToken='';try{sessionStorage.removeItem('spasibaAdmin');}catch{}setAdminUi();}$('adminStatus').textContent=error.message;}}
+  const parked=data?data.parked.map(p=>({slot_id:p.slot_id,plate:p.plate_number})):(await api('/occupancy')).map(o=>({slot_id:o.slot_id,plate:null}));
+  const key=JSON.stringify([parked,data&&[data.waiting,data.pending,data.reviews,data.exits[0]]]);
+  if(fromPoll&&key===entriesKey)return;
+  const before=new Set(occupied);entriesKey=key;
+  if(fromPoll)for(const p of parked)if(!before.has(p.slot_id)){flash.set(p.slot_id,Date.now());$('operatorStatus').textContent='매칭 완료 · '+(p.plate||'차량')+' → '+slotName(p.slot_id);setTimeout(()=>{flash.delete(p.slot_id);draw();},5000);}
+  occupied.clear();plateBySlot.clear();for(const p of parked){occupied.add(p.slot_id);if(p.plate)plateBySlot.set(p.slot_id,p.plate);}
+  for(const [slotId,input] of occupancyInputs)input.checked=occupied.has(slotId);
+  renderAdmin(data);draw();
+}
+$('adminForm').onsubmit=async event=>{event.preventDefault();if(adminToken){adminToken='';try{sessionStorage.removeItem('spasibaAdmin');}catch{}}else{adminToken=$('adminKey').value.trim();$('adminKey').value='';if(adminToken)try{sessionStorage.setItem('spasibaAdmin',adminToken);}catch{}}setAdminUi();entriesKey='';try{await refreshEntries();}catch(error){$('adminStatus').textContent=error.message;}};
 async function operatorAction(button,action){if(operatorBusy)return;operatorBusy=true;for(const id of ['enterVehicle','parkVehicle','exitVehicle','searchVehicle','calculate'])$(id).disabled=true;try{clearRoute();const message=await action();await refreshEntries();$('operatorStatus').textContent=message;}catch(error){$('operatorStatus').textContent=error.message;}finally{clearRoute();operatorBusy=false;for(const id of ['enterVehicle','parkVehicle','exitVehicle'])$(id).disabled=!demoEnabled;$('searchVehicle').disabled=!vehicleApiEnabled;$('calculate').disabled=false;status('차량 상태를 다시 검색해주세요. 요청 결과가 불확실하면 입차 목록을 확인하세요.');}}
 $('enterVehicle').onclick=()=>operatorAction($('enterVehicle'),async()=>{const entry=await post('/entries',{plate_number:$('entryPlate').value});$('observedPlate').value=entry.plate_number;$('searchPlate').value=entry.plate_number;return entry.plate_number+' 입차 기록을 저장했습니다.';});
 $('parkVehicle').onclick=()=>operatorAction($('parkVehicle'),async()=>{const slot=map.slots.find(s=>s.slot_id===$('destination').value);const event=await post('/simulator/events',{event_id:crypto.randomUUID(),plate_number:$('observedPlate').value,camera_id:slot.camera_id,slot_id:slot.slot_id,recognized_at:new Date().toISOString(),votes:5,frames:7,kind:'confirm'});return ['CONFIRMED','assigned','refreshed'].includes(event.status)?'주차 위치 확정 · '+slot.name+(event.review_recommended?' / 한 글자 보정, 검토 권장':''):'관측 처리: '+event.status;});
 $('exitVehicle').onclick=()=>operatorAction($('exitVehicle'),async()=>{await post('/exits',{plate_number:$('entryPlate').value});return '출차 처리했습니다. 이후 검색은 기록 없음으로 표시됩니다.';});
 $('searchVehicle').onclick=async()=>{if(operatorBusy)return;clearRoute();const version=requestVersion;$('searchVehicle').disabled=true;status('차량 위치를 검색하고 있습니다.');try{const vehicle=await api('/vehicles/'+encodeURIComponent($('searchPlate').value)+'/last-location');if(version!==requestVersion)return;if(vehicle.status==='PENDING'){status(vehicle.message||'주차 위치를 확인하고 있습니다.');$('metrics').textContent='위치 확인 중';return;}if(vehicle.status!=='CONFIRMED'||!map.slots.some(s=>s.slot_id===vehicle.slot_id))throw Error('안내 가능한 주차면이 없습니다.');$('destination').value=vehicle.slot_id;await calculate();if(result?.to_slot===vehicle.slot_id)showVehicle(vehicle);}catch(error){if(version===requestVersion){status(error.message,true);$('metrics').textContent='경로 안내 대기';}}finally{$('searchVehicle').disabled=operatorBusy;}};
+function startPolling(){if(polling)return;polling=true;setInterval(async()=>{if(operatorBusy||document.hidden)return;try{await refreshEntries(true);}catch{}},2000);}
 $('boardWidth').oninput=()=>{if(layout)dimensions();};$('showCameras').onchange=draw;$('export').onclick=exportPlan;
 new ResizeObserver(resize).observe(canvas);
+setAdminUi();
 (async()=>{try{const [data,meta]=await Promise.all([api('/map?floor=B2'),api('/simulator/layout')]);map=data;layout=meta.layout;if(layout.title)$('layoutTitle').textContent=layout.title;qrs=meta.qr_locations;demoEnabled=!!meta.demo_enabled;vehicleApiEnabled=demoEnabled||!!meta.vehicle_api_enabled;sharedBackend=meta.matching_backend==='shared';nodes=Object.fromEntries(map.nodes.map(n=>[n.node_id,n]));
   for(const qr of qrs){const option=new Option(qr.name,qr.location_id);$('origin').add(option);}
   for(const slot of map.slots){$('destination').add(new Option(slot.name,slot.slot_id));const label=document.createElement('label');label.className='check';const input=document.createElement('input');input.type='checkbox';input.checked=occupied.has(slot.slot_id);input.disabled=demoEnabled;occupancyInputs.set(slot.slot_id,input);input.onchange=()=>{input.checked?occupied.add(slot.slot_id):occupied.delete(slot.slot_id);draw();};label.append(input,document.createTextNode(slot.name));$('occupancy').append(label);}
   $('destination').value='B2-A-03';const locationId=new URLSearchParams(window.location.search).get('location_id');if(locationId&&!qrs.some(q=>q.location_id===locationId))throw Error('QR 위치가 없습니다. QR을 다시 스캔해주세요.');if(locationId)$('origin').value=locationId;updateQrLink();dimensions();resize();$('calculate').disabled=false;
   $('searchVehicle').disabled=!vehicleApiEnabled;for(const id of ['enterVehicle','parkVehicle','exitVehicle'])$(id).disabled=!demoEnabled;
-  if(demoEnabled){$('demoNotice').textContent=sharedBackend?'통합 시연 · 실제 매칭 서비스 · 카메라 결과 수동 입력':'로컬 전체 시연 · 카메라 인식 결과를 수동 입력';await refreshEntries();status('입차 기록을 저장한 뒤 주차 관측을 전송하고, 차량번호로 검색하세요.');}else if(sharedBackend){$('demoNotice').textContent='통합 서버 · 실제 차량 조회 · 수동 관측 입력 비활성화';status('QR 출발 위치를 확인하고 차량번호를 검색하세요.');}else{status('지도 실험 모드입니다. 전체 흐름은 demo_app으로 실행하세요.');await calculate();}
+  if(demoEnabled){$('demoNotice').textContent=sharedBackend?'관리자 화면 · 실제 매칭 서버 연결 · 파이 전송 자동 반영':'로컬 전체 시연 · 카메라 인식 결과를 수동 입력';await refreshEntries();status('입차 기록을 저장한 뒤 주차 관측을 전송하고, 차량번호로 검색하세요.');startPolling();}else if(sharedBackend){$('demoNotice').textContent='통합 서버 · 실제 차량 조회 · 수동 관측 입력 비활성화';await refreshEntries();startPolling();status('QR 출발 위치를 확인하고 차량번호를 검색하세요.');}else{status('지도 실험 모드입니다. 전체 흐름은 demo_app으로 실행하세요.');await calculate();}
 }catch(error){status('지도를 불러오지 못했습니다: '+error.message,true);}})();

@@ -48,6 +48,7 @@ $('cta').onclick = showApp;
 /* ---------- ② 주차장 지도 ---------- */
 const svg = $('map'), NS = 'http://www.w3.org/2000/svg';
 let g = null, dog = null, dogStart = 0, facing = 1;
+let carLayer = null, occupied = new Set(), occKey = '';   // 차가 있는 칸 (번호판은 받지 않음)
 function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
 function css(v) { return getComputedStyle(document.body).getPropertyValue(v).trim(); }
 
@@ -65,6 +66,7 @@ function drawMap() {
     if (c.width < c.depth) for (let y = c.y + .15; y < c.y + c.depth - .1; y += .45) el('rect', { x: c.x, y, width: c.width, height: .22, fill: css('--bg') }, g);
     else for (let x = c.x + .15; x < c.x + c.width - .1; x += .45) el('rect', { x, y: c.y, width: .22, height: c.depth, fill: css('--bg') }, g);
   }
+  const labels = [];
   for (const sl of map.slots) {
     const isFound = found && found.slot_id === sl.slot_id;
     if (!sl.polygon || !sl.polygon.length) {
@@ -77,8 +79,10 @@ function drawMap() {
     const xs = p.map(v => v[0]), ys = p.map(v => v[1]);
     const cxp = (Math.min(...xs) + Math.max(...xs)) / 2, cyp = (Math.min(...ys) + Math.max(...ys)) / 2;
     const t = el('text', { x: cxp, y: cyp, 'font-size': .9, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: isFound ? css('--bg') : css('--fg'), 'font-weight': 700, transform: up(cxp, cyp) }, g);
-    t.textContent = sl.name.split(' ')[0];
+    t.textContent = sl.name.split(' ')[0]; labels.push(t);
   }
+  carLayer = el('g', {}, g); drawCars();
+  for (const t of labels) g.appendChild(t);   // 칸 이름은 차 위에
   for (const q of map.qr_locations) {
     const n = graph.nodes[q.node_id]; if (!n) continue;
     el('rect', { x: n.x - .45, y: n.y - .45, width: .9, height: .9, rx: .15, fill: css('--fg') }, g);
@@ -88,6 +92,30 @@ function drawMap() {
   if (origin) { const n = graph.nodes[origin.node]; el('circle', { cx: n.x, cy: n.y, r: .7, fill: css('--accent'), stroke: css('--bg'), 'stroke-width': .2 }, g); }
   dog = null;
   if (route && route.nodes.length > 1) { dog = el('g', {}, g); dog.img = el('image', { href: DOG[0], x: -1.6, y: -2.3, width: 3.2, height: 2.35 }, dog); dogStart = now; }
+}
+
+/* 다른 차들: 서버가 확정한 칸에 작은 차 모양만 그린다 (번호는 보이지 않음) */
+function drawCars() {
+  if (!carLayer) return; carLayer.innerHTML = '';
+  for (const sl of map.slots) {
+    if (!occupied.has(sl.slot_id) || !sl.polygon || !sl.polygon.length) continue;
+    if (found && found.slot_id === sl.slot_id) continue;            // 내 차 칸은 강조색으로 이미 표시
+    const xs = sl.polygon.map(v => v[0]), ys = sl.polygon.map(v => v[1]);
+    const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, d = Math.max(...ys) - y;
+    const long = d >= w, cw = long ? w * .62 : w * .74, cd = long ? d * .74 : d * .62;
+    const cx = x + (w - cw) / 2, cy = y + (d - cd) / 2;
+    el('rect', { x: cx, y: cy, width: cw, height: cd, rx: Math.min(cw, cd) * .28, fill: css('--muted'), opacity: .55 }, carLayer);
+    const gw = long ? cw * .7 : cw * .22, gd = long ? cd * .22 : cd * .7;
+    el('rect', { x: cx + (cw - gw) / 2, y: cy + (cd - gd) / 2, width: gw, height: gd, rx: .12, fill: css('--bg'), opacity: .7 }, carLayer);
+  }
+}
+async function refreshOccupancy() {
+  if (!map || document.hidden) return;
+  const r = await getJson('/occupancy').catch(() => null);
+  if (!r || !r.ok || !Array.isArray(r.body)) return;
+  const key = r.body.map(o => o.slot_id).sort().join(',');
+  if (key === occKey) return;
+  occKey = key; occupied = new Set(r.body.map(o => o.slot_id)); drawCars();
 }
 
 function moveDog() {
@@ -223,6 +251,7 @@ async function start() {
   if (r && r.ok) {
     map = r.body; graph = buildGraph(map); rot = pickRotation(map);
     $('lotSub').textContent = `${floorText(map.floor)} 주차장 ${map.slots.length}면`;
+    refreshOccupancy(); setInterval(refreshOccupancy, 3000);
   } else {
     $('where').textContent = '지도를 불러오지 못했어요';
   }

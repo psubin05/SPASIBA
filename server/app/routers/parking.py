@@ -78,3 +78,9 @@ def list_entries(request: Request, state: Literal["ACTIVE", "EXITED"] | None = N
 @router.get("/vehicles/{plate}/last-location")
 def last_location(plate: str, request: Request, db: Session = Depends(get_db)):
     return P.last_location(db, request.app.state.settings, plate)
+
+
+@router.get("/occupancy")
+def occupancy(db: Session = Depends(get_db)):
+    """이용자 지도에 차를 그릴 칸 목록. 번호판은 내보내지 않는다."""
+    return P.occupancy(db)
