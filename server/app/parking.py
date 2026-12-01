@@ -30,7 +30,7 @@ from .plates import edit_distance, is_valid, normalize
 log = logging.getLogger("spasiba.parking")
 
 REQUIRED = ("plate_number", "camera_id", "slot_id", "recognized_at")
-KINDS = ("confirm", "recheck")
+KINDS = ("confirm", "recheck", "vacant")  # vacant: 칸이 비었다 (Pi가 번호판을 더는 못 봄)
 CROP_MAX_BYTES = 100_000  # interface 2.4: 100 KB (decimal) maximum
 CROP_MAX_SIDE = 640
 
@@ -103,8 +103,27 @@ def _assign(db: Session, session_id: uuid.UUID, slot_id: str, method: str, event
     pending = db.get(MatchPending, slot_id)
     if pending is not None:
         db.delete(pending)
+    if method in ("EXACT", "ADMIN"):
+        _settle_reviews(db, session_id, slot_id, at)
     db.flush()
     return True
+
+
+def _settle_reviews(db: Session, session_id: uuid.UUID, slot_id: str, at: datetime) -> None:
+    """그 번호만 읽었던 열린 관리자 확인 건 정리: 같은 칸이면 해결, 다른 칸이면 무시 (차가 옮겨 확정됨)."""
+    session = db.get(EntrySession, session_id)
+    if session is None:
+        return
+    for review in db.scalars(select(ReviewQueue).where(ReviewQueue.status == "OPEN")):
+        plates = {r.get("plate_norm") for r in review.read_plates}
+        if plates != {session.plate_norm}:
+            continue
+        if review.slot_id == slot_id:
+            review.status, review.resolved_session_id = "RESOLVED", session_id
+        else:
+            review.status = "DISMISSED"
+        review.resolved_at = at
+        _delete_crop(review)
 
 
 # ---- 입·출차 (작업 5) ----
@@ -179,7 +198,8 @@ def list_entries(db: Session, cfg: Settings, state: str | None) -> list[dict]:
 
 # ---- 이벤트 처리 (작업 6·7) ----
 def handle_event(db: Session, cfg: Settings, topic_camera_id: str, payload, now: datetime) -> str:
-    """결과: rejected | duplicate | invalid | assigned | refreshed | stale | pending"""
+    """결과: rejected | duplicate | invalid | assigned | refreshed | stale | pending
+    (kind=vacant: vacated | already_empty | ignored | stale)"""
     if not isinstance(payload, dict) or not isinstance(payload.get("event_id"), str) \
             or not 1 <= len(payload["event_id"]) <= 128:
         log.warning("event_id 없는 이벤트, 저장 안 함 (%s): %r", topic_camera_id, payload)
@@ -194,10 +214,12 @@ def handle_event(db: Session, cfg: Settings, topic_camera_id: str, payload, now:
             reasons.append('event_id는 UUID v4여야 합니다.')
     except ValueError:
         reasons.append('event_id는 UUID v4여야 합니다.')
-    missing = [k for k in REQUIRED if payload.get(k) in (None, "")]
+    vacant = payload.get("kind") == "vacant"
+    required = tuple(k for k in REQUIRED if not (vacant and k == "plate_number"))  # 빈 칸 알림은 번호 선택
+    missing = [k for k in required if payload.get(k) in (None, "")]
     if missing:
         reasons.append("필수 필드 없음: " + ", ".join(missing))
-    for key in REQUIRED:
+    for key in required:
         if key not in missing and not isinstance(payload.get(key), str):
             reasons.append(f'{key}는 문자열이어야 합니다.')
     plate_number = payload.get("plate_number") if isinstance(payload.get("plate_number"), str) else ""
@@ -248,9 +270,29 @@ def handle_event(db: Session, cfg: Settings, topic_camera_id: str, payload, now:
         db.commit()
         return "invalid"
 
-    result = _match_event(db, cfg, event, now)
+    result = _vacate(db, event) if kind == "vacant" else _match_event(db, cfg, event, now)
     db.commit()
     return result
+
+
+def _vacate(db: Session, event: ParkingEvent) -> str:
+    """빈 칸 알림: 그 칸의 진행 중 배정을 끝낸다. 차는 입차 상태로 남아 '위치 확인 중'이 된다."""
+    pending = db.get(MatchPending, event.slot_id)
+    if pending is not None:
+        db.delete(pending)
+    current = _open_by_slot(db, event.slot_id)
+    if current is None:
+        db.flush()
+        return "already_empty"
+    if current.last_seen_at > event.recognized_at:   # 알림보다 나중에 그 칸에서 다시 봤다
+        return "stale"
+    if event.plate_norm:
+        session = db.get(EntrySession, current.session_id)
+        if edit_distance(event.plate_norm, session.plate_norm) > 1:   # 다른 차가 서 있는 칸
+            return "ignored"
+    current.ended_at = event.recognized_at
+    db.flush()
+    return "vacated"
 
 
 def _match_event(db: Session, cfg: Settings, event: ParkingEvent, now: datetime) -> str:
@@ -488,7 +530,7 @@ def last_location(db: Session, cfg: Settings, plate: str) -> dict:
     # 진행 중 세션 없음 → 정확히 일치하는 최근 이벤트 (명세서 v1.2 방식)
     event = db.scalars(select(ParkingEvent).where(ParkingEvent.plate_norm == norm, ParkingEvent.valid.is_(True))
                        .order_by(ParkingEvent.recognized_at.desc())).first()
-    if event is not None and not _event_superseded(db, event):
+    if event is not None and event.kind != "vacant" and not _event_superseded(db, event):  # 마지막이 빈 칸 알림이면 위치 없음
         return {"plate_number": event.plate_number, "status": "CONFIRMED", **_slot_info(db, event.slot_id),
                 "last_seen_at": iso(event.recognized_at, cfg), "confirmed_at": iso(event.recognized_at, cfg),
                 "source": "event"}

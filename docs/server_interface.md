@@ -84,7 +84,7 @@ ACL: 각 Pi 계정은 자기 `spasiba/{camera_id}/#` 에 **event·status·crop �
 | `event_id` ~ `recognized_at` | ✅ | 명세서 v1.2 필드 (v0.4: `zone_id` 제외). `recognized_at`은 시간대 포함 ISO 8601 (밀리초 허용) |
 | `zone_id` | ✕ (v0.4 제거) | 서버가 `parking_slot.zone_id`로 찾는다. 예전 Pi가 보내면 오류로 보지 않고 무시한다 |
 | `votes`, `frames` | **권장** [추가] | 발행 시점 track의 최근 읽기(최대 10개) 중 `votes` = 1등 번호가 나온 횟수, `frames` = 형식이 맞는 읽기 횟수. 매칭 규칙 ②와 관리자 화면에 사용 (없으면 ② 미적용) |
-| `kind` | 선택 [추가] | `confirm` = 처음 확정, `recheck` = 주차 중 재확인 (4.1). 없으면 `confirm` |
+| `kind` | 선택 [추가] | `confirm` = 처음 확정, `recheck` = 주차 중 재확인 (4.1), `vacant` = 칸이 비었음 (2.2, 2026-12-01). 없으면 `confirm`. `vacant`는 `plate_number`가 선택 (보내면 다른 차 칸을 잘못 비우지 않게 확인에 씀) |
 
 서버 검증: 필수 필드 존재, 토픽의 `camera_id`와 본문의 `camera_id`가 같은지, `slot_id`가 그 카메라에 등록된 칸인지(`parking_slot.camera_id`), 번호 형식. 실패하면 `valid=false`·`invalid_reason`으로 **저장은 하되 매칭에 쓰지 않는다** (디버깅용). `event_id`가 없거나 JSON이 아니면 저장할 수 없으므로 로그만 남긴다.
 
@@ -96,6 +96,10 @@ ACL: 각 Pi 계정은 자기 `spasiba/{camera_id}/#` 에 **event·status·crop �
     - 같은 칸의 확정 번호가 바뀌었을 때 (정정)
 - 번호판이 잠깐 가려졌다 다시 보여 같은 번호가 나오면 **발행하지 않는다**.
 - 네트워크 단절 후 재발행은 **같은 `event_id`** (명세서 v1.2).
+- **빈 칸 알림 (2026-12-01 추가):** 확정 발행한 칸에서 번호판이 **N초(권장 10초) 이상 계속 안 보이면** `kind: "vacant"`를 **한 번** 발행하고, 그 칸의 기억한 번호를 지운다. 같은 칸에 다시 차가 서면 평소처럼 `confirm`을 발행한다.
+    - 예: `{"event_id":"<새 uuid4>","camera_id":"CAM-B2-01","slot_id":"B2-A-03","recognized_at":"2026-12-01T21:10:00+09:00","kind":"vacant","plate_number":"46오7191"}`
+    - 서버 처리: 그 칸의 진행 중 배정을 끝낸다 → 지도에서 차가 사라지고, 차는 입차 상태로 남아 "위치 확인 중"이 된다. 다른 칸에서 다시 보이면 그 칸으로 확정된다.
+    - 결과: `vacated`(비움) · `already_empty`(이미 빔) · `stale`(알림보다 나중에 그 칸에서 다시 봄) · `ignored`(`plate_number`가 지금 그 칸의 차와 두 글자 이상 다름)
 - 출차는 Pi가 알리지 않는다. 서버도 같은 칸·같은 번호 이벤트가 다시 오면 `last_seen_at`만 갱신하므로 중복 발행에 안전하다.
 
 ### 2.3 status (v1.2 그대로)
