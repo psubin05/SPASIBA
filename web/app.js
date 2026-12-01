@@ -162,28 +162,76 @@ function closeQr() {
 function qrIdFrom(text) {
   try { return new URL(text, location.href).searchParams.get('qr') || text.trim(); } catch { return text.trim(); }
 }
+/* QR 읽기: 안드로이드 크롬은 BarcodeDetector, 아이폰 사파리 등은 jsQR(web/vendor, 필요할 때만 불러옴) */
+let jsqrLoading = null;
+function loadJsQR() {
+  if (window.jsQR) return Promise.resolve(window.jsQR);
+  return jsqrLoading ??= new Promise((ok, fail) => {
+    const s = document.createElement('script'); s.src = '/web/assets/vendor/jsQR.js';
+    s.onload = () => window.jsQR ? ok(window.jsQR) : fail(new Error('jsQR'));
+    s.onerror = () => { jsqrLoading = null; fail(new Error('jsQR')); };
+    document.head.appendChild(s);
+  });
+}
+async function makeReader() {
+  if ('BarcodeDetector' in window) {
+    try {
+      const formats = await BarcodeDetector.getSupportedFormats?.() ?? ['qr_code'];
+      if (formats.includes('qr_code')) {
+        const d = new BarcodeDetector({ formats: ['qr_code'] });
+        return async video => { const c = await d.detect(video).catch(() => []); return c.length ? c[0].rawValue : null; };
+      }
+    } catch { /* 아래 jsQR로 */ }
+  }
+  const jsQR = await loadJsQR();
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+  return async video => {
+    const w = video.videoWidth, h = video.videoHeight; if (!w || !h) return null;
+    const k = Math.min(1, 640 / Math.max(w, h));            // 계산량을 줄이려고 640px 이하로
+    canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+    return code ? code.data : null;
+  };
+}
+function cameraError(e) {
+  const inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
+  if (inApp) return '이 앱 안에서는 카메라를 쓸 수 없어요. 사파리나 크롬으로 열어 주세요';
+  if (!window.isSecureContext) return 'https 주소로 열어야 카메라를 쓸 수 있어요';
+  if (e && e.name === 'NotAllowedError') return '카메라 권한이 꺼져 있어요. 브라우저 설정에서 허용해 주세요';
+  if (e && e.name === 'NotFoundError') return '카메라를 찾지 못했어요';
+  return '카메라를 켜지 못했어요. 기본 카메라 앱으로 입구 QR을 찍어도 돼요';
+}
 $('btnQr').onclick = async () => {
   if (qrOpen) return;
   qrOpen = true; $('qrModal').classList.add('open'); $('qrVideo').hidden = true;
-  if (!('BarcodeDetector' in window) || !navigator.mediaDevices) { $('qrMsg').textContent = '핸드폰 카메라로 입구 QR을 찍어 주세요'; return; }
-  $('qrMsg').textContent = '입구의 QR을 화면에 맞춰 주세요';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('qrMsg').textContent = cameraError(null); return; }
+  $('qrMsg').textContent = '카메라를 켜는 중…';
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
     if (!qrOpen) { stream.getTracks().forEach(t => t.stop()); return; }   // 기다리는 사이 닫힘
     qrStream = stream;
     const video = $('qrVideo'); video.srcObject = qrStream; video.hidden = false; await video.play();
-    const detector = new BarcodeDetector({ formats: ['qr_code'] });
-    const scan = async () => {
+    const read = await makeReader();
+    $('qrMsg').textContent = '입구의 QR을 화면에 맞춰 주세요';
+    let last = 0;
+    const scan = async ts => {
       if (!qrStream) return;
-      const codes = await detector.detect(video).catch(() => []);
-      if (codes.length) { closeQr(); await setQrOrigin(qrIdFrom(codes[0].rawValue)); return; }
+      if (ts - last > 120) {                                  // 초당 8번 정도만 읽기
+        last = ts;
+        const text = await read(video).catch(() => null);
+        if (text && qrStream) { closeQr(); await setQrOrigin(qrIdFrom(text)); return; }
+      }
       requestAnimationFrame(scan);
     };
-    scan();
-  } catch {
-    $('qrMsg').textContent = '핸드폰 카메라로 입구 QR을 찍어 주세요';
+    requestAnimationFrame(scan);
+  } catch (e) {
+    closeQrStreamOnly();
+    $('qrMsg').textContent = cameraError(e);
   }
 };
+function closeQrStreamOnly() { if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; } $('qrVideo').hidden = true; }
 $('qrClose').onclick = closeQr;
 window.addEventListener('pagehide', closeQr);
 document.addEventListener('visibilitychange', () => { if (document.hidden) closeQr(); });
