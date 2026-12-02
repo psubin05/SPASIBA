@@ -18,7 +18,11 @@ body.intro-on { background:#05060b; }
 #t1 { top:calc(40px + env(safe-area-inset-top)); } #t2 { bottom:120px; }
 .big { font-weight:700; letter-spacing:0; font-size:44px; line-height:.88; text-shadow:0 0 18px rgba(70,224,255,.45); }
 .sub { font-size:13px; color:var(--muted); margin-top:10px; }
-#scrollHint, #skipHint { position:absolute; bottom:calc(22px + env(safe-area-inset-bottom)); left:0; right:0; text-align:center; font-size:15px; font-weight:600; color:var(--muted); pointer-events:none; }
+#scrollHint, #skipHint { position:absolute; bottom:calc(22px + env(safe-area-inset-bottom)); left:0; right:0; text-align:center; font-size:18px; font-weight:600; color:var(--muted); pointer-events:none; }
+#scrollHint { display:flex; flex-direction:column; align-items:center; gap:2px; }
+#scrollHint .hintArrow { font-size:26px; line-height:1; animation:hintBounce 1.6s ease-in-out infinite; }
+@keyframes hintBounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { #scrollHint .hintArrow { animation:none; } }
 #cta { position:absolute; left:22px; right:22px; bottom:calc(28px + env(safe-area-inset-bottom)); padding:16px; border-radius:16px; border:0; text-align:center; font:inherit; font-weight:700;
        background:#2fae5a; color:#fff; opacity:0; pointer-events:none; transition:opacity .3s; z-index:2; }
 #cta.show { opacity:1; pointer-events:auto; cursor:pointer; }
