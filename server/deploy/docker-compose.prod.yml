@@ -1,0 +1,69 @@
+# 운영(Azure VM)용: HTTPS(Caddy) + API + MQTT 브로커 + PostgreSQL. 전부 VM 한 대 안에서 돈다.
+# (학생 구독은 Korea Central에서 관리형 PostgreSQL B1ms를 만들 수 없어서 DB도 컨테이너로 둔다, 2026-11-28)
+# 실행은 deploy.sh를 쓴다 (인증서를 받은 뒤 브로커를 띄우는 순서가 필요함). 안내: deploy/README.md
+name: spasiba
+services:
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    ports:
+      - "80:80"      # Let's Encrypt 인증서 발급·HTTP→HTTPS 이동
+      - "443:443"    # 웹·API (https://DOMAIN)
+    environment:
+      DOMAIN: ${DOMAIN:?deploy/.env에 DOMAIN 필요}
+      ACME_EMAIL: ${ACME_EMAIL:?deploy/.env에 ACME_EMAIL 필요}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    env_file: .env.prod
+    volumes:
+      - crops:/srv/crops   # 관리자 확인용 crop 사진 (출차·확인 후 삭제)
+    depends_on:
+      db:
+        condition: service_healthy
+    # 포트를 밖에 열지 않는다. Caddy만 api:8000으로 들어온다.
+
+  broker:
+    image: eclipse-mosquitto:2.0.20
+    restart: unless-stopped
+    ports:
+      - "8883:8883"  # Pi용 MQTT TLS. 1883(내부, API 전용)은 밖에 열지 않는다
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+      - ./certs:/mosquitto/certs:ro
+      - mosquitto-data:/mosquitto/data
+
+  db:
+    image: postgres:16.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: spasiba
+      POSTGRES_DB: spasiba
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?deploy/.env에 POSTGRES_PASSWORD 필요 (make_secrets.sh)}
+    # 메모리 1GiB VM에 맞춰 작게 (기본 shared_buffers 128MB, 접속 100개)
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    volumes:
+      - pg-data:/var/lib/postgresql/data   # VM 디스크에 남음. VM을 지우면 같이 사라짐 → backup_db.sh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spasiba -d spasiba"]
+      interval: 5s
+      retries: 20
+    # 포트를 밖에 열지 않는다. 같은 VM의 api 컨테이너만 db:5432로 접속
+
+volumes:
+  caddy-data:
+  caddy-config:
+  crops:
+  mosquitto-data:
+  pg-data:

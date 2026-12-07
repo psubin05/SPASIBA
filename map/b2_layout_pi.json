@@ -1,0 +1,1123 @@
+{
+  "floor": "B2",
+  "sample": true,
+  "source": "데모 모형 실측 (60×46cm, 1cm=0.5m); map/b2_layout_model.json 기반 카메라 담당 지도",
+  "nodes": [
+    {
+      "node_id": "N-C01",
+      "floor": "B2",
+      "x": 2.5,
+      "y": 5.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-C02",
+      "floor": "B2",
+      "x": 7.5,
+      "y": 5.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-C03",
+      "floor": "B2",
+      "x": 12.5,
+      "y": 5.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-C04",
+      "floor": "B2",
+      "x": 17.5,
+      "y": 5.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-C05",
+      "floor": "B2",
+      "x": 22.5,
+      "y": 5.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "W-TOP-R",
+      "floor": "B2",
+      "x": 25.5,
+      "y": 5.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "W-left-TR",
+      "floor": "B2",
+      "x": 5.5,
+      "y": 9.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "W-left-BR",
+      "floor": "B2",
+      "x": 5.5,
+      "y": 19.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "W-middle-TL",
+      "floor": "B2",
+      "x": 9.5,
+      "y": 9.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "W-middle-BL",
+      "floor": "B2",
+      "x": 9.5,
+      "y": 19.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "W-middle-TR",
+      "floor": "B2",
+      "x": 20.5,
+      "y": 9.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "W-middle-BR",
+      "floor": "B2",
+      "x": 20.5,
+      "y": 19.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "W-right-TL",
+      "floor": "B2",
+      "x": 24.5,
+      "y": 9.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "W-right-BL",
+      "floor": "B2",
+      "x": 24.5,
+      "y": 19.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "N-A01",
+      "floor": "B2",
+      "x": 5.5,
+      "y": 11.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-A02",
+      "floor": "B2",
+      "x": 5.5,
+      "y": 14.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-A03",
+      "floor": "B2",
+      "x": 5.5,
+      "y": 17.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-A04",
+      "floor": "B2",
+      "x": 9.5,
+      "y": 11.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-A05",
+      "floor": "B2",
+      "x": 9.5,
+      "y": 14.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-A06",
+      "floor": "B2",
+      "x": 9.5,
+      "y": 17.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-B01",
+      "floor": "B2",
+      "x": 20.5,
+      "y": 11.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-B02",
+      "floor": "B2",
+      "x": 20.5,
+      "y": 14.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-B03",
+      "floor": "B2",
+      "x": 20.5,
+      "y": 17.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-B05",
+      "floor": "B2",
+      "x": 24.5,
+      "y": 11.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-B06",
+      "floor": "B2",
+      "x": 24.5,
+      "y": 14.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "N-B07",
+      "floor": "B2",
+      "x": 24.5,
+      "y": 17.5,
+      "type": "slot_front"
+    },
+    {
+      "node_id": "X-TOP1",
+      "floor": "B2",
+      "x": 5.5,
+      "y": 5.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "X-TOP2",
+      "floor": "B2",
+      "x": 9.5,
+      "y": 5.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "X-TOP3",
+      "floor": "B2",
+      "x": 20.5,
+      "y": 5.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "X-TOP4",
+      "floor": "B2",
+      "x": 24.5,
+      "y": 5.5,
+      "type": "junction"
+    },
+    {
+      "node_id": "ENT-T",
+      "floor": "B2",
+      "x": 29.75,
+      "y": 1.0,
+      "type": "entrance"
+    },
+    {
+      "node_id": "W-VT-T",
+      "floor": "B2",
+      "x": 25.5,
+      "y": 1.0,
+      "type": "junction"
+    },
+    {
+      "node_id": "ENT-B",
+      "floor": "B2",
+      "x": 29.75,
+      "y": 19.5,
+      "type": "entrance"
+    }
+  ],
+  "edges": [
+    {
+      "from_node": "N-C01",
+      "to_node": "X-TOP1",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-C02",
+      "to_node": "X-TOP1",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "N-C02",
+      "to_node": "X-TOP2",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "N-C03",
+      "to_node": "X-TOP2",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-C03",
+      "to_node": "N-C04",
+      "length_m": 5.0
+    },
+    {
+      "from_node": "N-C04",
+      "to_node": "X-TOP3",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-C05",
+      "to_node": "X-TOP3",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "N-C05",
+      "to_node": "X-TOP4",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "W-TOP-R",
+      "to_node": "X-TOP4",
+      "length_m": 1.0
+    },
+    {
+      "from_node": "W-left-TR",
+      "to_node": "W-middle-TL",
+      "length_m": 4.0
+    },
+    {
+      "from_node": "W-middle-TL",
+      "to_node": "W-middle-TR",
+      "length_m": 11.0
+    },
+    {
+      "from_node": "W-middle-TR",
+      "to_node": "W-right-TL",
+      "length_m": 4.0
+    },
+    {
+      "from_node": "W-left-BR",
+      "to_node": "W-middle-BL",
+      "length_m": 4.0
+    },
+    {
+      "from_node": "W-middle-BL",
+      "to_node": "W-middle-BR",
+      "length_m": 11.0
+    },
+    {
+      "from_node": "W-middle-BR",
+      "to_node": "W-right-BL",
+      "length_m": 4.0
+    },
+    {
+      "from_node": "ENT-B",
+      "to_node": "W-right-BL",
+      "length_m": 5.25
+    },
+    {
+      "from_node": "N-A01",
+      "to_node": "W-left-TR",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "N-A01",
+      "to_node": "N-A02",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-A02",
+      "to_node": "N-A03",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-A03",
+      "to_node": "W-left-BR",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "N-A04",
+      "to_node": "W-middle-TL",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "N-A04",
+      "to_node": "N-A05",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-A05",
+      "to_node": "N-A06",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-A06",
+      "to_node": "W-middle-BL",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "N-B01",
+      "to_node": "W-middle-TR",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "N-B01",
+      "to_node": "N-B02",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-B02",
+      "to_node": "N-B03",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-B03",
+      "to_node": "W-middle-BR",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "N-B05",
+      "to_node": "W-right-TL",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "N-B05",
+      "to_node": "N-B06",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-B06",
+      "to_node": "N-B07",
+      "length_m": 3.0
+    },
+    {
+      "from_node": "N-B07",
+      "to_node": "W-right-BL",
+      "length_m": 2.0
+    },
+    {
+      "from_node": "W-left-TR",
+      "to_node": "X-TOP1",
+      "length_m": 4.0
+    },
+    {
+      "from_node": "W-middle-TL",
+      "to_node": "X-TOP2",
+      "length_m": 4.0
+    },
+    {
+      "from_node": "W-middle-TR",
+      "to_node": "X-TOP3",
+      "length_m": 4.0
+    },
+    {
+      "from_node": "W-right-TL",
+      "to_node": "X-TOP4",
+      "length_m": 4.0
+    },
+    {
+      "from_node": "ENT-T",
+      "to_node": "W-VT-T",
+      "length_m": 4.25
+    },
+    {
+      "from_node": "W-TOP-R",
+      "to_node": "W-VT-T",
+      "length_m": 4.5
+    }
+  ],
+  "slots": [
+    {
+      "slot_id": "B2-C-01",
+      "zone_id": "B2-C",
+      "camera_id": "CAM-B2-02",
+      "name": "C-01 경차",
+      "node_id": "N-C01",
+      "roi": null,
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          5.0,
+          5.0
+        ],
+        [
+          0.0,
+          5.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-C-02",
+      "zone_id": "B2-C",
+      "camera_id": "CAM-B2-02",
+      "name": "C-02 임산부",
+      "node_id": "N-C02",
+      "roi": null,
+      "polygon": [
+        [
+          5.0,
+          0.0
+        ],
+        [
+          10.0,
+          0.0
+        ],
+        [
+          10.0,
+          5.0
+        ],
+        [
+          5.0,
+          5.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-C-03",
+      "zone_id": "B2-C",
+      "camera_id": "CAM-B2-02",
+      "name": "C-03 임산부",
+      "node_id": "N-C03",
+      "roi": null,
+      "polygon": [
+        [
+          10.0,
+          0.0
+        ],
+        [
+          15.0,
+          0.0
+        ],
+        [
+          15.0,
+          5.0
+        ],
+        [
+          10.0,
+          5.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-C-04",
+      "zone_id": "B2-C",
+      "camera_id": "CAM-B2-02",
+      "name": "C-04 장애인",
+      "node_id": "N-C04",
+      "roi": null,
+      "polygon": [
+        [
+          15.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          20.0,
+          5.0
+        ],
+        [
+          15.0,
+          5.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-C-05",
+      "zone_id": "B2-C",
+      "camera_id": "CAM-B2-02",
+      "name": "C-05 장애인",
+      "node_id": "N-C05",
+      "roi": null,
+      "polygon": [
+        [
+          20.0,
+          0.0
+        ],
+        [
+          25.0,
+          0.0
+        ],
+        [
+          25.0,
+          5.0
+        ],
+        [
+          20.0,
+          5.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-A-01",
+      "zone_id": "B2-A",
+      "camera_id": "CAM-B2-01",
+      "name": "A-01",
+      "node_id": "N-A01",
+      "roi": null,
+      "polygon": [
+        [
+          0.0,
+          10.0
+        ],
+        [
+          5.0,
+          10.0
+        ],
+        [
+          5.0,
+          13.0
+        ],
+        [
+          0.0,
+          13.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-A-02",
+      "zone_id": "B2-A",
+      "camera_id": "CAM-B2-01",
+      "name": "A-02",
+      "node_id": "N-A02",
+      "roi": null,
+      "polygon": [
+        [
+          0.0,
+          13.0
+        ],
+        [
+          5.0,
+          13.0
+        ],
+        [
+          5.0,
+          16.0
+        ],
+        [
+          0.0,
+          16.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-A-03",
+      "zone_id": "B2-A",
+      "camera_id": "CAM-B2-01",
+      "name": "A-03",
+      "node_id": "N-A03",
+      "roi": null,
+      "polygon": [
+        [
+          0.0,
+          16.0
+        ],
+        [
+          5.0,
+          16.0
+        ],
+        [
+          5.0,
+          19.0
+        ],
+        [
+          0.0,
+          19.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-A-04",
+      "zone_id": "B2-A",
+      "camera_id": "CAM-B2-01",
+      "name": "A-04",
+      "node_id": "N-A04",
+      "roi": null,
+      "polygon": [
+        [
+          10.0,
+          10.0
+        ],
+        [
+          15.0,
+          10.0
+        ],
+        [
+          15.0,
+          13.0
+        ],
+        [
+          10.0,
+          13.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-A-05",
+      "zone_id": "B2-A",
+      "camera_id": "CAM-B2-01",
+      "name": "A-05",
+      "node_id": "N-A05",
+      "roi": null,
+      "polygon": [
+        [
+          10.0,
+          13.0
+        ],
+        [
+          15.0,
+          13.0
+        ],
+        [
+          15.0,
+          16.0
+        ],
+        [
+          10.0,
+          16.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-A-06",
+      "zone_id": "B2-A",
+      "camera_id": "CAM-B2-01",
+      "name": "A-06",
+      "node_id": "N-A06",
+      "roi": null,
+      "polygon": [
+        [
+          10.0,
+          16.0
+        ],
+        [
+          15.0,
+          16.0
+        ],
+        [
+          15.0,
+          19.0
+        ],
+        [
+          10.0,
+          19.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-B-01",
+      "zone_id": "B2-B",
+      "camera_id": "CAM-B2-01",
+      "name": "B-01",
+      "node_id": "N-B01",
+      "roi": null,
+      "polygon": [
+        [
+          15.0,
+          10.0
+        ],
+        [
+          20.0,
+          10.0
+        ],
+        [
+          20.0,
+          13.0
+        ],
+        [
+          15.0,
+          13.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-B-02",
+      "zone_id": "B2-B",
+      "camera_id": "CAM-B2-01",
+      "name": "B-02",
+      "node_id": "N-B02",
+      "roi": null,
+      "polygon": [
+        [
+          15.0,
+          13.0
+        ],
+        [
+          20.0,
+          13.0
+        ],
+        [
+          20.0,
+          16.0
+        ],
+        [
+          15.0,
+          16.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-B-03",
+      "zone_id": "B2-B",
+      "camera_id": "CAM-B2-01",
+      "name": "B-03",
+      "node_id": "N-B03",
+      "roi": null,
+      "polygon": [
+        [
+          15.0,
+          16.0
+        ],
+        [
+          20.0,
+          16.0
+        ],
+        [
+          20.0,
+          19.0
+        ],
+        [
+          15.0,
+          19.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-B-05",
+      "zone_id": "B2-B",
+      "camera_id": "CAM-B2-03",
+      "name": "B-05",
+      "node_id": "N-B05",
+      "roi": null,
+      "polygon": [
+        [
+          25.0,
+          10.0
+        ],
+        [
+          30.0,
+          10.0
+        ],
+        [
+          30.0,
+          13.0
+        ],
+        [
+          25.0,
+          13.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-B-06",
+      "zone_id": "B2-B",
+      "camera_id": "CAM-B2-03",
+      "name": "B-06",
+      "node_id": "N-B06",
+      "roi": null,
+      "polygon": [
+        [
+          25.0,
+          13.0
+        ],
+        [
+          30.0,
+          13.0
+        ],
+        [
+          30.0,
+          16.0
+        ],
+        [
+          25.0,
+          16.0
+        ]
+      ]
+    },
+    {
+      "slot_id": "B2-B-07",
+      "zone_id": "B2-B",
+      "camera_id": "CAM-B2-03",
+      "name": "B-07",
+      "node_id": "N-B07",
+      "roi": null,
+      "polygon": [
+        [
+          25.0,
+          16.0
+        ],
+        [
+          30.0,
+          16.0
+        ],
+        [
+          30.0,
+          19.0
+        ],
+        [
+          25.0,
+          19.0
+        ]
+      ]
+    }
+  ],
+  "qr_locations": [
+    {
+      "location_id": "QR-B2-ENT1",
+      "node_id": "ENT-T",
+      "floor": "B2",
+      "name": "오른쪽 위 매장 입구"
+    },
+    {
+      "location_id": "QR-B2-ENT2",
+      "node_id": "ENT-B",
+      "floor": "B2",
+      "name": "오른쪽 아래 매장 입구"
+    }
+  ],
+  "zones": [
+    {
+      "zone_id": "B2-A",
+      "floor": "B2",
+      "name": "A"
+    },
+    {
+      "zone_id": "B2-B",
+      "floor": "B2",
+      "name": "B"
+    },
+    {
+      "zone_id": "B2-C",
+      "floor": "B2",
+      "name": "C"
+    }
+  ],
+  "cameras": [
+    {
+      "camera_id": "CAM-B2-01",
+      "zone_id": "B2-A",
+      "description": "USB camera: A-01~06, B-01~03"
+    },
+    {
+      "camera_id": "CAM-B2-02",
+      "zone_id": "B2-C",
+      "description": "Pi camera: C-01~05"
+    },
+    {
+      "camera_id": "CAM-B2-03",
+      "zone_id": "B2-B",
+      "description": "No physical camera yet: B-05~07"
+    }
+  ],
+  "demo_layout": {
+    "status": "model_measured",
+    "title": "B2 · 17면 데모 모형 (60×46cm)",
+    "board": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 30.0,
+      "depth": 23.0
+    },
+    "aisle": {
+      "x": 0.0,
+      "y": 6.0,
+      "width": 30.0,
+      "depth": 3.0
+    },
+    "aisles": [
+      {
+        "x": 0.0,
+        "y": 6.0,
+        "width": 30.0,
+        "depth": 3.0
+      },
+      {
+        "x": 26.0,
+        "y": 0.0,
+        "width": 4.0,
+        "depth": 6.0
+      },
+      {
+        "x": 6.0,
+        "y": 9.0,
+        "width": 3.0,
+        "depth": 11.0
+      },
+      {
+        "x": 21.0,
+        "y": 9.0,
+        "width": 3.0,
+        "depth": 11.0
+      },
+      {
+        "x": 0.0,
+        "y": 20.0,
+        "width": 30.0,
+        "depth": 3.0
+      }
+    ],
+    "sidewalks": [
+      {
+        "x": 0.0,
+        "y": 5.0,
+        "width": 26.0,
+        "depth": 1.0
+      },
+      {
+        "x": 25.0,
+        "y": 0.0,
+        "width": 1.0,
+        "depth": 5.0
+      },
+      {
+        "x": 0.0,
+        "y": 9.0,
+        "width": 6.0,
+        "depth": 11.0
+      },
+      {
+        "x": 9.0,
+        "y": 9.0,
+        "width": 12.0,
+        "depth": 11.0
+      },
+      {
+        "x": 24.0,
+        "y": 9.0,
+        "width": 6.0,
+        "depth": 11.0
+      }
+    ],
+    "crosswalks": [
+      {
+        "x": 5.0,
+        "y": 6.0,
+        "width": 1.0,
+        "depth": 3.0
+      },
+      {
+        "x": 9.0,
+        "y": 6.0,
+        "width": 1.0,
+        "depth": 3.0
+      },
+      {
+        "x": 20.0,
+        "y": 6.0,
+        "width": 1.0,
+        "depth": 3.0
+      },
+      {
+        "x": 24.0,
+        "y": 6.0,
+        "width": 1.0,
+        "depth": 3.0
+      },
+      {
+        "x": 6.0,
+        "y": 9.0,
+        "width": 3.0,
+        "depth": 1.0
+      },
+      {
+        "x": 6.0,
+        "y": 19.0,
+        "width": 3.0,
+        "depth": 1.0
+      },
+      {
+        "x": 21.0,
+        "y": 9.0,
+        "width": 3.0,
+        "depth": 1.0
+      },
+      {
+        "x": 21.0,
+        "y": 19.0,
+        "width": 3.0,
+        "depth": 1.0
+      }
+    ],
+    "walls": [
+      {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 30.0,
+        "depth": 0.12,
+        "height": 0.35
+      },
+      {
+        "x": 0.0,
+        "y": 22.88,
+        "width": 30.0,
+        "depth": 0.12,
+        "height": 0.35
+      },
+      {
+        "x": 29.88,
+        "y": 0.0,
+        "width": 0.12,
+        "depth": 23.0,
+        "height": 0.35
+      },
+      {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 0.12,
+        "depth": 6.0,
+        "height": 0.35
+      },
+      {
+        "x": 0.0,
+        "y": 9.0,
+        "width": 0.12,
+        "depth": 11.0,
+        "height": 0.35
+      }
+    ],
+    "gates": [
+      {
+        "label": "입",
+        "x": 0.3,
+        "y": 7.5
+      },
+      {
+        "label": "출",
+        "x": 0.3,
+        "y": 21.5
+      }
+    ],
+    "entry_camera": {
+      "label": "입차 카메라 (위치 미확정)",
+      "x": 1.5,
+      "y": 8.5,
+      "height": 2.0
+    },
+    "camera_mounts": [
+      {
+        "camera_id": "CAM-B2-01",
+        "label": "CAM 01 (A·B-01~03)",
+        "x": 29.75,
+        "y": 14.5,
+        "height": 2.5
+      },
+      {
+        "camera_id": "CAM-B2-02",
+        "label": "CAM 02 (C)",
+        "x": 15.0,
+        "y": 22.75,
+        "height": 2.5
+      }
+    ]
+  }
+}

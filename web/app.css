@@ -1,0 +1,54 @@
+/* 시안 D (시바, 우주 → 초록) 값 그대로. 폰 테두리 대신 실제 화면 전체를 쓴다. */
+:root { --bg:#f2fbee; --fg:#1f3a28; --muted:#6c8a73; --accent:#2fae5a; --panel:#ffffff; --slot:#ffffff; --road:#dcefd4; --walk:#bfe5b2; --route:#2fae5a;
+        --font:"Helvetica Neue",Arial,"Apple SD Gothic Neo",sans-serif; }
+#introPhone { --bg:#05060b; --fg:#e9f2ff; --muted:#7c8aa5; --accent:#46e0ff; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; }
+body { background:var(--bg); color:var(--fg); font-family:var(--font); overscroll-behavior:none; -webkit-tap-highlight-color:transparent; }
+body.intro-on { background:#05060b; }
+.screen { position:fixed; inset:0; height:100dvh; overflow:hidden; background:var(--bg); color:var(--fg); }
+.screen[hidden] { display:none; }
+
+/* ① 확대 인트로 */
+#intro { position:absolute; inset:0; overflow-y:scroll; scrollbar-width:none; }
+#intro::-webkit-scrollbar { display:none; }
+#introSpacer { height:340%; }   /* 스크롤 거리: 화면 약 2.4장 (손가락 3번 정도, 예전 4장) */
+#introCanvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.introText { position:absolute; left:22px; right:22px; pointer-events:none; transition:opacity .2s; }
+#t1 { top:calc(40px + env(safe-area-inset-top)); } #t2 { bottom:120px; }
+.big { font-weight:700; letter-spacing:0; font-size:44px; line-height:.88; text-shadow:0 0 18px rgba(70,224,255,.45); }
+.sub { font-size:13px; color:var(--muted); margin-top:10px; }
+#scrollHint, #skipHint { position:absolute; bottom:calc(22px + env(safe-area-inset-bottom)); left:0; right:0; text-align:center; font-size:18px; font-weight:600; color:var(--muted); pointer-events:none; }
+#scrollHint { display:flex; flex-direction:column; align-items:center; gap:2px; }
+#scrollHint .hintArrow { font-size:26px; line-height:1; animation:hintBounce 1.6s ease-in-out infinite; }
+@keyframes hintBounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { #scrollHint .hintArrow { animation:none; } }
+#cta { position:absolute; left:22px; right:22px; bottom:calc(28px + env(safe-area-inset-bottom)); padding:16px; border-radius:16px; border:0; text-align:center; font:inherit; font-weight:700;
+       background:#2fae5a; color:#fff; opacity:0; pointer-events:none; transition:opacity .3s; z-index:2; }
+#cta.show { opacity:1; pointer-events:auto; cursor:pointer; }
+
+/* ② 주차장 화면 */
+#app { display:flex; flex-direction:column; }
+#app[hidden] { display:none; }
+#appTop { padding:calc(16px + env(safe-area-inset-top)) 18px 6px; }
+#appTop .title { font-weight:900; font-size:22px; letter-spacing:-.5px; }
+#appTop .where { font-size:12px; color:var(--muted); margin-top:4px; }
+#mapWrap { flex:1; position:relative; min-height:0; }
+#map { width:100%; height:100%; display:block; touch-action:manipulation; }
+#sheet { background:var(--panel); border-radius:22px 22px 0 0; padding:14px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(0,0,0,.12); }
+.row { display:flex; gap:8px; }
+.btn { flex:1; padding:12px 8px; border-radius:12px; border:1px solid #9fd3a6; background:transparent; color:var(--fg); font-size:13px; font-weight:600; cursor:pointer; }
+.btn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+.search { margin:10px 0 0; display:flex; gap:8px; }
+.search input { flex:1; min-width:0; padding:12px; border-radius:12px; border:1px solid var(--muted); background:transparent; color:var(--fg); font-size:16px; }
+.search button { padding:12px 16px; border-radius:12px; border:0; background:var(--accent); color:#fff; font-weight:700; cursor:pointer; }
+#result { margin-top:10px; font-size:13px; line-height:1.5; min-height:58px; }
+#result b { font-size:18px; display:block; }
+
+#qrModal { position:fixed; inset:0; background:rgba(0,0,0,.82); display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:#fff; z-index:5; padding:24px; text-align:center; }
+#qrModal.open { display:flex; }
+#qrModal .frame { width:220px; height:220px; border:3px solid #fff; border-radius:18px; position:relative; overflow:hidden; }
+#qrModal .frame::after { content:""; position:absolute; left:10px; right:10px; top:50%; height:2px; background:#46e0ff; animation:scan 1.6s infinite alternate; }
+#qrModal video { width:100%; height:100%; object-fit:cover; }
+@keyframes scan { from { top:12% } to { top:88% } }
+#qrModal button { padding:10px 16px; border-radius:10px; border:0; cursor:pointer; font:inherit; }

@@ -1,0 +1,9 @@
+{
+  "camera_id": "CAM-B2-01",
+  "single_slot": null,
+  "rois": {},
+  "publish_on_consensus": false,
+  "crop_enabled": false,
+  "roi_resolution": null,
+  "map_path": "map/b2_layout_1118.json"
+}

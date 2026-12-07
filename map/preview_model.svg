@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.5 -1.0 31.25 22.5">
+<rect x="-1000" y="-1000" width="2000" height="2000" fill="white"/>
+<line x1="2.5" y1="5.5" x2="5.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="7.5" y1="5.5" x2="5.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="7.5" y1="5.5" x2="9.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="12.5" y1="5.5" x2="9.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="12.5" y1="5.5" x2="17.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="17.5" y1="5.5" x2="20.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="22.5" y1="5.5" x2="20.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="22.5" y1="5.5" x2="24.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="25.5" y1="5.5" x2="24.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="5.5" y1="9.5" x2="9.5" y2="9.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="9.5" y1="9.5" x2="20.5" y2="9.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="20.5" y1="9.5" x2="24.5" y2="9.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="5.5" y1="19.5" x2="9.5" y2="19.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="9.5" y1="19.5" x2="20.5" y2="19.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="20.5" y1="19.5" x2="24.5" y2="19.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="29.75" y1="19.5" x2="24.5" y2="19.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="5.5" y1="11.5" x2="5.5" y2="9.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="5.5" y1="11.5" x2="5.5" y2="14.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="5.5" y1="14.5" x2="5.5" y2="17.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="5.5" y1="17.5" x2="5.5" y2="19.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="9.5" y1="11.5" x2="9.5" y2="9.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="9.5" y1="11.5" x2="9.5" y2="14.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="9.5" y1="14.5" x2="9.5" y2="17.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="9.5" y1="17.5" x2="9.5" y2="19.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="20.5" y1="11.5" x2="20.5" y2="9.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="20.5" y1="11.5" x2="20.5" y2="14.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="20.5" y1="14.5" x2="20.5" y2="17.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="20.5" y1="17.5" x2="20.5" y2="19.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="24.5" y1="11.5" x2="24.5" y2="9.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="24.5" y1="11.5" x2="24.5" y2="14.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="24.5" y1="14.5" x2="24.5" y2="17.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="24.5" y1="17.5" x2="24.5" y2="19.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="5.5" y1="9.5" x2="5.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="9.5" y1="9.5" x2="9.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="20.5" y1="9.5" x2="20.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="24.5" y1="9.5" x2="24.5" y2="5.5" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="29.75" y1="1.0" x2="25.5" y2="1.0" stroke="#a5b8c9" stroke-width="0.07"/>
+<line x1="25.5" y1="5.5" x2="25.5" y2="1.0" stroke="#a5b8c9" stroke-width="0.07"/>
+<circle cx="2.5" cy="5.5" r="0.09" fill="#126b66"/><text x="2.5" y="5.3" text-anchor="middle" font-size="0.22">N-C01</text>
+<circle cx="7.5" cy="5.5" r="0.09" fill="#126b66"/><text x="7.5" y="5.3" text-anchor="middle" font-size="0.22">N-C02</text>
+<circle cx="12.5" cy="5.5" r="0.09" fill="#126b66"/><text x="12.5" y="5.3" text-anchor="middle" font-size="0.22">N-C03</text>
+<circle cx="17.5" cy="5.5" r="0.09" fill="#126b66"/><text x="17.5" y="5.3" text-anchor="middle" font-size="0.22">N-C04</text>
+<circle cx="22.5" cy="5.5" r="0.09" fill="#126b66"/><text x="22.5" y="5.3" text-anchor="middle" font-size="0.22">N-C05</text>
+<circle cx="25.5" cy="5.5" r="0.09" fill="#126b66"/><text x="25.5" y="5.3" text-anchor="middle" font-size="0.22">W-TOP-R</text>
+<circle cx="5.5" cy="9.5" r="0.09" fill="#126b66"/><text x="5.5" y="9.3" text-anchor="middle" font-size="0.22">W-left-TR</text>
+<circle cx="5.5" cy="19.5" r="0.09" fill="#126b66"/><text x="5.5" y="19.3" text-anchor="middle" font-size="0.22">W-left-BR</text>
+<circle cx="9.5" cy="9.5" r="0.09" fill="#126b66"/><text x="9.5" y="9.3" text-anchor="middle" font-size="0.22">W-middle-TL</text>
+<circle cx="9.5" cy="19.5" r="0.09" fill="#126b66"/><text x="9.5" y="19.3" text-anchor="middle" font-size="0.22">W-middle-BL</text>
+<circle cx="20.5" cy="9.5" r="0.09" fill="#126b66"/><text x="20.5" y="9.3" text-anchor="middle" font-size="0.22">W-middle-TR</text>
+<circle cx="20.5" cy="19.5" r="0.09" fill="#126b66"/><text x="20.5" y="19.3" text-anchor="middle" font-size="0.22">W-middle-BR</text>
+<circle cx="24.5" cy="9.5" r="0.09" fill="#126b66"/><text x="24.5" y="9.3" text-anchor="middle" font-size="0.22">W-right-TL</text>
+<circle cx="24.5" cy="19.5" r="0.09" fill="#126b66"/><text x="24.5" y="19.3" text-anchor="middle" font-size="0.22">W-right-BL</text>
+<circle cx="5.5" cy="11.5" r="0.09" fill="#126b66"/><text x="5.5" y="11.3" text-anchor="middle" font-size="0.22">N-A01</text>
+<circle cx="5.5" cy="14.5" r="0.09" fill="#126b66"/><text x="5.5" y="14.3" text-anchor="middle" font-size="0.22">N-A02</text>
+<circle cx="5.5" cy="17.5" r="0.09" fill="#126b66"/><text x="5.5" y="17.3" text-anchor="middle" font-size="0.22">N-A03</text>
+<circle cx="9.5" cy="11.5" r="0.09" fill="#126b66"/><text x="9.5" y="11.3" text-anchor="middle" font-size="0.22">N-A04</text>
+<circle cx="9.5" cy="14.5" r="0.09" fill="#126b66"/><text x="9.5" y="14.3" text-anchor="middle" font-size="0.22">N-A05</text>
+<circle cx="9.5" cy="17.5" r="0.09" fill="#126b66"/><text x="9.5" y="17.3" text-anchor="middle" font-size="0.22">N-A06</text>
+<circle cx="20.5" cy="11.5" r="0.09" fill="#126b66"/><text x="20.5" y="11.3" text-anchor="middle" font-size="0.22">N-B01</text>
+<circle cx="20.5" cy="14.5" r="0.09" fill="#126b66"/><text x="20.5" y="14.3" text-anchor="middle" font-size="0.22">N-B02</text>
+<circle cx="20.5" cy="17.5" r="0.09" fill="#126b66"/><text x="20.5" y="17.3" text-anchor="middle" font-size="0.22">N-B03</text>
+<circle cx="24.5" cy="11.5" r="0.09" fill="#126b66"/><text x="24.5" y="11.3" text-anchor="middle" font-size="0.22">N-B05</text>
+<circle cx="24.5" cy="14.5" r="0.09" fill="#126b66"/><text x="24.5" y="14.3" text-anchor="middle" font-size="0.22">N-B06</text>
+<circle cx="24.5" cy="17.5" r="0.09" fill="#126b66"/><text x="24.5" y="17.3" text-anchor="middle" font-size="0.22">N-B07</text>
+<circle cx="5.5" cy="5.5" r="0.09" fill="#126b66"/><text x="5.5" y="5.3" text-anchor="middle" font-size="0.22">X-TOP1</text>
+<circle cx="9.5" cy="5.5" r="0.09" fill="#126b66"/><text x="9.5" y="5.3" text-anchor="middle" font-size="0.22">X-TOP2</text>
+<circle cx="20.5" cy="5.5" r="0.09" fill="#126b66"/><text x="20.5" y="5.3" text-anchor="middle" font-size="0.22">X-TOP3</text>
+<circle cx="24.5" cy="5.5" r="0.09" fill="#126b66"/><text x="24.5" y="5.3" text-anchor="middle" font-size="0.22">X-TOP4</text>
+<circle cx="29.75" cy="1.0" r="0.09" fill="#126b66"/><text x="29.75" y="0.8" text-anchor="middle" font-size="0.22">ENT-T</text>
+<circle cx="25.5" cy="1.0" r="0.09" fill="#126b66"/><text x="25.5" y="0.8" text-anchor="middle" font-size="0.22">W-VT-T</text>
+<circle cx="29.75" cy="19.5" r="0.09" fill="#126b66"/><text x="29.75" y="19.3" text-anchor="middle" font-size="0.22">ENT-B</text>
+</svg>
