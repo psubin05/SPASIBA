@@ -1,6 +1,6 @@
 {
   "camera_id": "CAM-B2-03",
-  "map_path": "map/b2_layout_1118.json",
+  "map_path": "map/b2_layout_pi.json",
   "host": "",
   "port": 8883,
   "tls": true,

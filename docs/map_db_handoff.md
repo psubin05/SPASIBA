@@ -3,17 +3,18 @@
 ## 제공 파일
 
 - `db/map_schema.sql`: server_interface 5.2의 A 담당 6개 테이블.
-- `db/map_seed.sql`: 현재 지도를 검증한 후 생성한 스키마+데이터 트랜잭션.
+- `db/map_seed_pi.sql`: 현재 17면 실측 지도(`map/b2_layout_pi.json`)를 검증한 후 생성한 스키마+데이터 트랜잭션.
+- `db/map_seed.sql`: 개발용 8면 샘플 지도(`map/b2.json`). Fake Pi 시험용이다.
 - `tools/export_map_sql.py`: 지도 수정 시 SQL 재생성 도구.
 
 ```powershell
-.\.venv\Scripts\python.exe -m tools.export_map_sql
+.\.venv\Scripts\python.exe -m tools.export_map_sql map/b2_layout_pi.json --output db/map_seed_pi.sql
 ```
 
 PostgreSQL 접속 환경에서 파일을 검토한 뒤 적용한다.
 
 ```powershell
-psql --set ON_ERROR_STOP=1 --file db/map_seed.sql --dbname spasiba
+psql --set ON_ERROR_STOP=1 --file db/map_seed_pi.sql --dbname spasiba
 ```
 
 접속 대상·인증 설정은 공용 DB 환경에 맞춘다. 비밀번호는 파일에 넣지 않는다.

@@ -20,10 +20,16 @@ class ParkingMappingTests(unittest.TestCase):
         self.map = ParkingMap(ROOT / 'map/b2_layout_pi.json')
 
     def test_map_assignments(self):
-        self.assertEqual(len(self.map.slot_ids()), 18)
-        self.assertEqual([len(self.map.slots_for(c)) for c in self.map.camera_ids()], [9, 6])
-        self.assertEqual([slot for slot in self.map.slot_ids() if self.map.camera_for(slot) is None],
-                         ['B2-B-05', 'B2-B-06', 'B2-B-07'])
+        self.assertEqual(len(self.map.slot_ids()), 17)
+        self.assertEqual([len(self.map.slots_for(c)) for c in self.map.camera_ids()], [9, 5, 3])
+        self.assertEqual(self.map.slots_for('CAM-B2-01'),
+                         [f'B2-A-{i:02d}' for i in range(1, 7)] +
+                         [f'B2-B-{i:02d}' for i in range(1, 4)])
+        self.assertEqual(self.map.slots_for('CAM-B2-02'),
+                         [f'B2-C-{i:02d}' for i in range(1, 6)])
+        self.assertNotIn('B2-C-06', self.map.slot_ids())
+        self.assertEqual(self.map.slots_for('CAM-B2-03'), ['B2-B-05', 'B2-B-06', 'B2-B-07'])
+        self.assertEqual([slot for slot in self.map.slot_ids() if self.map.camera_for(slot) is None], [])
         self.assertNotIn('B2-B-04', self.map.slot_ids())
         with self.assertRaisesRegex(ValueError, 'unknown camera'):
             self.map.slots_for('CAM-B2-99')

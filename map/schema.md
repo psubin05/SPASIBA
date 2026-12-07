@@ -1,6 +1,6 @@
 # 지도 형식 초안
 
-통합 브랜치는 인터페이스 v0.4를 따른다. 카메라 ID는 CAM-B2-01/CAM-B2-02이며
+통합 브랜치는 인터페이스 v0.4를 따른다. 카메라 ID는 `CAM-B2-{번호2자리}`이며
 카메라 소속 구역과 다른 구역의 주차면도 parking_slot.camera_id로 연결할 수 있다.
 통합 앱의 런타임 지도는 JSON이 아니라 공용 SQLAlchemy DB에서 읽는다.
 
@@ -26,7 +26,13 @@ PostgreSQL 스키마와 SQL 생성 도구는 db/ 및 tools/export_map_sql.py에 
 3D의 바닥 좌표는 지도 x/y와 동일하고 z는 위쪽 높이다.
 카메라는 A/B별 기존 임시 위치를 유지하며 coverage/FOV를 계산하지 않는다.
 
-## 11/18 회의 배치 (`b2_layout_1118.json`)
+## 실측 모형 지도 (`b2_layout_model.json`, `b2_layout_pi.json`) — 현재 사용
+
+- 데모 모형 실측 17면(60×46cm, 1cm=0.5m). `b2_layout_model.json`은 `python -m tools.make_layout_model`로 생성하며 운영 서버의 `MAP_FILE`이다.
+- `b2_layout_pi.json`은 Pi(Edge) 설정이 읽는 지도로, 주차면·카메라 배정·좌표가 model과 같고 카메라 설명만 다르다. SQL 시드는 `db/map_seed_pi.sql`.
+- 카메라: `CAM-B2-01` A-01~06·B-01~03(USB), `CAM-B2-02` C-01~05(Pi 카메라), `CAM-B2-03` B-05~07(실물 미설치).
+
+## 11/18 회의 배치 (`b2_layout_1118.json`) — 이전 지도
 
 - 회의 정리본(`docs/figures/parking_layout_2026-11-18.jpg`)을 옮긴 18칸 지도. `python -m tools.make_layout_1118`로 생성하며,
   손으로 고치지 말고 스크립트의 치수를 고쳐 다시 만든다 (`tests/test_layout_1118.py`가 파일과 스크립트 결과를 대조).

@@ -14,9 +14,11 @@ def test_pi_camera_observation_reaches_vehicle_lookup(settings):
     with TestClient(create_app(cfg)) as client:
         parking_map = client.get("/map", params={"floor": "B2"}).json()
         slots = {row["slot_id"]: row for row in parking_map["slots"]}
-        assert len(slots) == 18
+        assert len(slots) == 17
         assert slots["B2-C-01"]["camera_id"] == "CAM-B2-02"
-        assert slots["B2-B-05"]["camera_id"] is None
+        assert slots["B2-C-05"]["camera_id"] == "CAM-B2-02"
+        assert "B2-C-06" not in slots
+        assert slots["B2-B-05"]["camera_id"] == "CAM-B2-03"
 
         assert client.post("/entries", json={"plate_number": "12가3456"}).status_code == 201
         now = datetime.now(timezone.utc)

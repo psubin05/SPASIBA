@@ -1,9 +1,9 @@
-# Azure 배포 안내 (server/matching)
+# Azure 배포 안내
 
 > 구성: **VM 한 대** 안에 Caddy(HTTPS) + API + Mosquitto(MQTT) + **PostgreSQL**을 Docker로 띄운다.
 > (학생 구독은 Korea Central에서 관리형 PostgreSQL B1ms를 만들 수 없어서 DB도 VM 안에 둔다, 2026-11-28)
 > 주소는 Azure 무료 이름, 인증서는 Let's Encrypt로 자동 발급·갱신한다.
-> 지도는 지금 있는 18칸 시뮬레이터 지도(`map/b2_layout_1118.json`). 데모 모형 크기 지도가 나오면 바꾼다.
+> 현재 배포 예시의 지도는 17칸 실측 모형 지도(`map/b2_layout_model.json`)다.
 
 ```
 휴대폰 ──https:443──▶ Caddy ──▶ API(:8000) ──▶ PostgreSQL(:5432)
@@ -51,7 +51,7 @@ ssh -i /Users/jangsooin/Downloads/spasiba-vm_key.pem azureuser@spasiba-crunch.ko
 🖥️ VM 안:
 
 ```bash
-git clone -b server/matching https://github.com/psubin05/SPASIBA.git /home/azureuser/SPASIBA
+git clone -b merge https://github.com/psubin05/SPASIBA.git /home/azureuser/SPASIBA
 bash /home/azureuser/SPASIBA/server/deploy/setup_vm.sh      # Docker·스왑 2GB (3~5분)
 exit                                                        # 다시 접속해야 docker 권한 적용
 ```
@@ -110,7 +110,7 @@ sudo crontab -e
 
 ### 8. 확인 📱💻
 
-- [ ] 휴대폰에서 `https://spasiba-crunch.koreacentral.cloudapp.azure.com/simulator` → 18칸 지도, 주소창 자물쇠
+- [ ] 휴대폰에서 `https://spasiba-crunch.koreacentral.cloudapp.azure.com/simulator` → 17칸 지도, 주소창 자물쇠
 - [ ] `https://spasiba-crunch.koreacentral.cloudapp.azure.com/docs` → API 문서
 - [ ] 💻 가짜 Pi로 실제 서버 시험 (비밀번호는 VM의 `mqtt_passwords.txt`에서 `CAM-B2-01` 줄):
 

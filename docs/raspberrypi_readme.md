@@ -163,7 +163,7 @@ source .venv/bin/activate
 bash run_pi_camera.sh --width 1280 --height 720 --det-size 640 --process-every 10
 ```
 
-## 18면 지도와 카메라 ROI (라즈베리파이)
+## 17면 지도와 카메라 ROI (라즈베리파이)
 
 설치와 전체 절차는 [ROI 설정](docs/ROI_CALIBRATION_GUIDE.md), [주차면 매핑](docs/PARKING_SLOT_MAPPING.md), [서버 연결 점검](docs/PI_SERVER_INTEGRATION_CHECKLIST.md)을 참조한다. 아래 명령은 저장소 루트에서 실행한다. 기존 가상환경을 먼저 활성화한다: `source .venv/bin/activate`.
 
