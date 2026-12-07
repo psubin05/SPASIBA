@@ -16,9 +16,10 @@ CREATE TABLE IF NOT EXISTS map_node (
 );
 CREATE TABLE IF NOT EXISTS parking_slot (
     slot_id TEXT PRIMARY KEY, zone_id TEXT NOT NULL REFERENCES zone(zone_id),
-    camera_id TEXT NOT NULL REFERENCES camera(camera_id), name TEXT NOT NULL,
+    camera_id TEXT REFERENCES camera(camera_id), name TEXT NOT NULL,
     roi JSONB, node_id TEXT NOT NULL REFERENCES map_node(node_id)
 );
+ALTER TABLE parking_slot ALTER COLUMN camera_id DROP NOT NULL;
 -- Web-map geometry for the proposed GET /map response; distinct from camera ROI.
 ALTER TABLE parking_slot ADD COLUMN IF NOT EXISTS polygon JSONB;
 CREATE TABLE IF NOT EXISTS map_edge (

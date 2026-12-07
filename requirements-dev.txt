@@ -1,3 +1,5 @@
 networkx>=3,<4
 -r requirements.txt
 httpx>=0.27,<1
+numpy>=1.26,<3
+opencv-python-headless>=4.8,<6

@@ -128,7 +128,8 @@ class MqttListener:
 
     def _tick_loop(self) -> None:
         while not self._stop.wait(TICK_SECONDS):
-            self.handler.tick(self._now())
+            if self.connected or not self.settings.mqtt_enabled:
+                self.handler.tick(self._now())
 
     def _publish(self, topic: str, payload: dict) -> None:
         if self.client is None:

@@ -1,8 +1,8 @@
 """지도 표 6개 (수빈 담당). 우리 쪽은 읽기만 한다.
 
 원본: 수빈의 db/map_schema.sql (subin_server d36f941, 사본은 server/db/map_schema.sql).
-이 파일은 우리 표의 FK와 SQLite 테스트를 위해 원본을 **그대로 옮긴 것**이다. 여기서 고치지 말고,
-원본이 바뀌면 같이 맞춘다 (tests/test_models.py::test_map_columns_match_subin_sql 이 열 이름을 대조).
+통합 지도에는 카메라가 없는 칸이 있어 parking_slot.camera_id를 nullable로 맞췄다.
+SQL 스키마와 열 이름은 tests/test_models.py::test_map_columns_match_subin_sql로 대조한다.
 운영 PostgreSQL에서는 수빈의 SQL을 먼저 실행하면 create_all이 이 표들은 건너뛴다.
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ class ParkingSlot(Base):
     __tablename__ = "parking_slot"
     slot_id: Mapped[str] = mapped_column(Text, primary_key=True)
     zone_id: Mapped[str] = mapped_column(Text, ForeignKey("zone.zone_id"), nullable=False)
-    camera_id: Mapped[str] = mapped_column(Text, ForeignKey("camera.camera_id"), nullable=False)
+    camera_id: Mapped[str | None] = mapped_column(Text, ForeignKey("camera.camera_id"), nullable=True)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     roi = mapped_column(JsonType)
     node_id: Mapped[str] = mapped_column(Text, ForeignKey("map_node.node_id"), nullable=False)

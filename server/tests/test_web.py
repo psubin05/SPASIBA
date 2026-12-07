@@ -111,7 +111,7 @@ def test_app_uses_server_apis_and_messages():
         assert api in js, api
     for msg in ('아직 주차 위치를 찾지 못했어요', '주차 위치를 확인하고 있어요',
                 '갈 수 있는 길을 찾지 못했어요', '출발 위치를 먼저 정해 주세요', 'QR을 다시 찍어 주세요',
-                '핸드폰 카메라로 입구 QR을 찍어 주세요'):
+                '입구의 QR을 화면에 맞춰 주세요'):
         assert msg in js, msg
 
 

@@ -42,8 +42,8 @@ def validate_map(data):
         if camera['zone_id'] not in zones:
             raise ValueError('Unknown camera zone')
     for slot in data['slots']:
-        camera = cameras.get(slot['camera_id'])
-        if slot['zone_id'] not in zones or camera is None:
+        camera_id = slot.get('camera_id')
+        if slot['zone_id'] not in zones or (camera_id is not None and camera_id not in cameras):
             raise ValueError('Invalid slot camera/zone relationship')
         polygon = slot.get('polygon')
         if polygon is not None:

@@ -13,7 +13,7 @@ REGIONS: tuple[str, ...] = (
 )
 USE_CHARS = "가거고구나너노누다더도두라러로루마머모무바배버보부사서소수아어오우자저조주지하허호"
 
-PLATE_RE = re.compile(rf"(?:{'|'.join(REGIONS)})?[0-9]{{2,3}}[{USE_CHARS}][0-9]{{4}}")
+PLATE_RE = re.compile(rf"(?:(?:{'|'.join(REGIONS)})[0-9]{{1,2}}|[0-9]{{2,3}})[{USE_CHARS}][0-9]{{4}}")
 _FULLWIDTH = str.maketrans("０１２３４５６７８９", "0123456789")
 
 

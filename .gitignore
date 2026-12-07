@@ -7,3 +7,14 @@ __pycache__/
 *.sqlite3
 .pytest_cache/
 crops/
+outputs/
+models/paddlex/
+config/*.local.json
+.env.*
+!server/.env.example
+!server/.env.production.example
+*.pem
+*.key
+*.crt
+*.sqlite3*
+camera_check.jpg
