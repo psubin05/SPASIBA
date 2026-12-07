@@ -6,7 +6,7 @@
 
 ## 화면과 시연
 
-아래는 실제 운영 웹의 모바일 화면입니다. 경로 화면의 차량 번호 입력칸은 가렸습니다. [발표 자료 23페이지의 시스템 시연](https://docs.google.com/presentation/d/1zGE3BpkbqwsryWoRUNJNH5yw5ldOpuGx/edit?slide=id.h363e066512ee7a43_1_675)과 [전체 시연 영상](https://drive.google.com/file/d/1Dcsfsd1D568ncDMr5VNTd5hNPZxkmbF6/view?usp=sharing)에서는 사용자 화면, 관리자 화면, 실제 주차장 모형과 OCR 인식 화면을 함께 볼 수 있습니다.
+아래는 실제 운영 웹의 모바일 화면입니다. 경로 화면의 차량 번호 입력칸은 가렸습니다. [전체 시연 영상](https://drive.google.com/file/d/1Dcsfsd1D568ncDMr5VNTd5hNPZxkmbF6/view?usp=sharing)에서는 사용자 화면, 관리자 화면, 실제 주차장 모형과 OCR 인식 화면을 함께 볼 수 있습니다.
 
 | 시작 화면 | 차량 검색 후 경로 |
 | :---: | :---: |
